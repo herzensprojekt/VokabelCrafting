@@ -4517,6 +4517,10 @@ body .wb-fehler:empty{ display:none; }
   box-shadow:0 4px 12px rgba(51,40,28,.12); opacity:0; transform:translateY(6px) scale(.92);
   transition:opacity .2s ease, transform .2s ease; }
 .bs-blase.da{ opacity:1; transform:none; }
+.bs-klotzi.oben{ align-items:flex-start; }
+.bs-klotzi.oben .bs-klotzi-koerper{ width:40px; height:40px; }
+.bs-klotzi.oben .bs-klotzi-koerper svg{ width:40px; height:40px; }
+.bs-klotzi.oben .bs-blase{ margin-bottom:0; margin-top:2px; font-size:13px; padding:5px 10px; }
 .bs-turm{ display:flex; flex-direction:column-reverse; align-items:center; gap:2px; margin:0 0 12px; }
 .bs-turm-reihe{ display:flex; gap:2px; }
 .bs-turm-block{ width:16px; height:16px; border-radius:2px; opacity:0;
@@ -5042,7 +5046,7 @@ body .wb-fehler:empty{ display:none; }
    VOKABEL-DATEN  (Vokabeln 7 Juli)
 --------------------------------------------------- */
 const CATEGORY_NAME = "Beispiel Vokabeln";
-const APP_VERSION = "96.6 – Klotzi und Block-Spaß";
+const APP_VERSION = "96.7 – Klotzi oben, Antworten sauber";
 
 /* Die Pakete, in denen die Woerter stecken. Reihenfolge hier =
    Reihenfolge auf dem Bildschirm. "klasse" ist vorbereitet: Sobald
@@ -16166,16 +16170,72 @@ function nextQuestion(){
 
 function currentWord(){ return state.queue[state.currentIndex]; }
 
+/* v96.7 - FALSCHE ANTWORTEN IN DER RICHTIGEN SPRACHE.
+   Die Ablenker kommen aus allen Woertern, auch aus den eigenen Listen.
+   Steht dort ein Paar vertauscht (Deutsch im englischen Feld), tauchte
+   ein deutsches Wort zwischen den englischen Antworten auf. Jetzt wird
+   jeder Kandidat geprueft: Fuer englische Antworten nichts mit Umlaut
+   oder ß und nichts, was im Buch nur als deutsches Wort vorkommt -
+   und umgekehrt. Die Woerter der laufenden Runde kommen zuerst dran,
+   weil sie zum Thema passen. */
+let ablenkerSprachen = null;
+function ablenkerWoerterbuch(){
+  if(ablenkerSprachen) return ablenkerSprachen;
+  const en = new Set(), de = new Set();
+  VOCAB.forEach(w=>{
+    if(w.en) en.add(cleanEn(w.en).toLowerCase());
+    if(w.de) String(w.de).split(/\s*[,;\/]\s*/).forEach(t=>{ if(t) de.add(t.trim().toLowerCase()); });
+  });
+  ablenkerSprachen = { en, de };
+  return ablenkerSprachen;
+}
+function passtZurSprache(wert, sprache, w){
+  if(!wert) return false;
+  const roh = String(wert).trim();
+  const t = roh.toLowerCase();
+  const wb = ablenkerWoerterbuch();
+  // Vertauschtes Paar: im deutschen Feld steht ein bekanntes englisches
+  // Wort, im englischen Feld keins ("Hund | dog"). So ein Wort taugt in
+  // keiner Richtung als Ablenker.
+  if(w){
+    const enT = cleanEn(String(w.en || "")).toLowerCase();
+    const deT = String(w.de || "").trim().toLowerCase();
+    if(wb.en.has(deT) && !wb.en.has(enT) && deT !== enT) return false;
+    if(/[äöüß]/i.test(enT)) return false;
+  }
+  if(sprache === "en"){
+    if(/[äöüß]/.test(t)) return false;
+    if(wb.de.has(t) && !wb.en.has(t)) return false;
+    // Gross geschrieben und kein bekanntes englisches Wort: meist ein
+    // deutsches Hauptwort. Englische Eigennamen fehlen dann nur als
+    // Ablenker, die richtige Antwort bleibt davon unberuehrt.
+    if(/^[A-ZÄÖÜ][a-zäöüß]/.test(roh) && !wb.en.has(t)) return false;
+    return true;
+  }
+  if(wb.en.has(t) && !wb.de.has(t)) return false;
+  return true;
+}
+function ablenkerWaehlen(word, richtig, wertVon, sprache){
+  const gesehen = new Set([String(richtig).toLowerCase()]);
+  const others = [];
+  const nehmen = w=>{
+    if(others.length >= 3 || !w || w === word) return;
+    const val = wertVon(w);
+    if(!val) return;
+    const k = String(val).toLowerCase();
+    if(gesehen.has(k) || !passtZurSprache(val, sprache, w)) return;
+    gesehen.add(k); others.push(val);
+  };
+  shuffle(Array.isArray(state.queue) ? state.queue : []).forEach(nehmen);
+  shuffle(getAllVocab()).forEach(nehmen);
+  return others;
+}
+
 function buildChoices(word){
   const ans = getAnswerData(word);
-  const valueFor = w => state.direction === "en-de" ? w.de : cleanEn(w.en);
-  const seen = new Set([ans.answerDisplay]);
-  const others = [];
-  shuffle(getAllVocab().filter(w=>w!==word)).forEach(w=>{
-    if(others.length>=3) return;
-    const val = valueFor(w);
-    if(!seen.has(val)){ seen.add(val); others.push(val); }
-  });
+  const deutsch = state.direction === "en-de";
+  const valueFor = w => deutsch ? w.de : cleanEn(w.en || "");
+  const others = ablenkerWaehlen(word, ans.answerDisplay, valueFor, deutsch ? "de" : "en");
   return shuffle([ans.answerDisplay, ...others]);
 }
 
@@ -17604,7 +17664,19 @@ function bsKlotzi(text, weit){
   const el = document.createElement('div');
   el.className = 'bs-klotzi';
   el.setAttribute('aria-hidden', 'true');
-  el.style.bottom = unten + 'px';
+  /* v96.7 - In einer Runde stehen unten die Antwortknoepfe. Dort hat
+     Klotzi die unterste Antwort verdeckt. Waehrend einer Runde laeuft er
+     deshalb oben ueber Punkte- und Fortschrittsleiste - nie ueber Frage
+     oder Antworten. */
+  if(document.body.classList.contains('runde-laeuft')){
+    let oben = 8;
+    const hud = document.querySelector('#app .hud') || document.querySelector('#app .progress-outer');
+    if(hud){ const r = hud.getBoundingClientRect(); if(r.height) oben = Math.max(8, Math.round(r.top) - 6); }
+    el.classList.add('oben');
+    el.style.top = oben + 'px';
+  } else {
+    el.style.bottom = unten + 'px';
+  }
   /* Auf breiten Bildschirmen steht die App als Spalte in der Mitte.
      Eine unsichtbare Buehne in Spaltenbreite schneidet ab - so kommt
      Klotzi vom Rand der App herein, nicht aus dem leeren Fensterrand. */
@@ -17889,13 +17961,7 @@ let challengeTimeLeft = 10;
 const CHALLENGE_SECONDS = 10;
 
 function buildChallengeMcChoices(word, correct){
-  const seen = new Set([correct]);
-  const others = [];
-  shuffle(getAllVocab().filter(w=>w!==word)).forEach(w=>{
-    if(others.length>=3) return;
-    const val = cleanEn(w.en);
-    if(!seen.has(val)){ seen.add(val); others.push(val); }
-  });
+  const others = ablenkerWaehlen(word, correct, w=>cleanEn(w.en || ""), "en");
   while(others.length < 3){ others.push(correct + "?"); } // Sicherheitsnetz bei sehr kleinen Vokabelblöcken
   return shuffle([correct, ...others]);
 }
