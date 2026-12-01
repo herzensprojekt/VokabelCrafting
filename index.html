@@ -4531,6 +4531,130 @@ body .wb-fehler:empty{ display:none; }
   .bs-turm-block{ animation:none; opacity:1; }
   .bs-kruemel, .bs-konfetti, .bs-buehne{ display:none; }
 }
+
+body .wb-bild{ display:block; max-width:100%; max-height:min(34vh, 250px); width:auto; height:auto; margin:0 auto; border-radius:14px; background:var(--hafer); }
+body .wb-london{ position:relative; border-radius:14px; overflow:hidden; background:var(--hafer); }
+body .wb-london img{ display:block; width:100%; height:auto; }
+body .wb-punkt{ position:absolute; transform:translate(-50%,-50%); width:24px; height:24px; border-radius:50%;
+  background:rgba(255,253,249,.92); color:var(--tinte); font-size:12px; font-weight:700; line-height:24px; text-align:center;
+  box-shadow:0 2px 4px rgba(51,40,28,.25); font-variant-numeric:tabular-nums; }
+body .wb-punkt.dran{ width:32px; height:32px; line-height:32px; font-size:15px; background:var(--honig); color:#3a2a08;
+  box-shadow:0 0 0 3px #fffdf9, 0 3px 8px rgba(51,40,28,.35); z-index:2; }
+body .wb-aushang{ background:#fffaf0; border:1.5px solid var(--birke-rand); border-radius:14px; padding:4px 14px; }
+body .wb-aushang summary{ cursor:pointer; font-weight:700; font-size:14px; padding:8px 0; color:var(--tinte); }
+body .wb-aushang p{ margin:0 0 10px; font-size:14px; line-height:1.5; color:var(--tinte); }
+body .wb-aus-titel{ font-size:17px !important; font-weight:800; }
+/* --- Workbook (v97.0) ------------------------------------------------ */
+body .hk-workbook{ background:var(--honig-hell); border-color:#e6cf9c; }
+body .hk-workbook .hk-klotzi{ width:clamp(52px, 14vw, 64px); height:clamp(52px, 14vw, 64px); flex:0 0 auto; }
+body .hk-workbook .hk-klotzi svg{ width:100%; height:100%; display:block; }
+body .hk-workbook .hk-wb-text{ display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:2px; }
+
+body .wb-start{ display:flex; flex-direction:column; gap:14px; padding:16px; }
+body .wb-start .btn{ margin:0; width:100%; }
+body .wb-gesamt{ display:flex; flex-direction:column; gap:6px; }
+body .wb-gesamt .progress-outer{ margin:0; }
+body .wb-gesamt span{ font-size:13px; color:var(--tinte-hell); font-variant-numeric:tabular-nums; }
+
+body .wb-kl{ display:flex; align-items:flex-end; gap:10px; }
+body .wb-kl-figur{ width:40px; height:40px; flex:0 0 auto; filter:drop-shadow(0 2px 1px rgba(51,40,28,.18)); }
+body .wb-kl-figur svg{ width:100%; height:100%; display:block; }
+body .wb-kl.gross .wb-kl-figur{ width:58px; height:58px; animation:wb-kl-hops .9s cubic-bezier(.22,1,.36,1) both; transform-origin:50% 100%; }
+body .wb-kl-blase{ margin:0 0 8px; background:var(--hafer); color:var(--tinte); border-radius:14px 14px 14px 4px;
+  padding:9px 12px; font-size:14px; font-weight:600; line-height:1.4; }
+body .wb-kl.gross .wb-kl-blase{ font-size:15px; margin-bottom:14px; }
+@keyframes wb-kl-hops{ 0%{ transform:translateY(10px); opacity:0; } 55%{ transform:translateY(-6px); opacity:1; } 100%{ transform:none; } }
+
+body .wb-gruppe{ font-size:17px; font-weight:700; margin:22px 4px 8px; color:var(--tinte); }
+body .wb-liste{ display:flex; flex-direction:column; gap:8px; }
+body .wb-seite{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; cursor:pointer;
+  background:var(--birke); color:var(--tinte); border:1.5px solid var(--birke-rand); border-radius:16px;
+  padding:10px 12px; box-shadow:0 3px 0 var(--birke-rand); font:inherit;
+  transition:transform .12s ease, box-shadow .12s ease; }
+body .wb-seite:active{ transform:translateY(3px); box-shadow:0 0 0 var(--birke-rand); }
+body .wb-seite:focus-visible{ outline:3px solid rgba(199,150,48,.55); outline-offset:3px; }
+body .wb-seite-nr{ flex:0 0 auto; min-width:52px; text-align:center; font-weight:700; font-size:13px;
+  background:var(--honig-hell); color:var(--honig-text, #6b4c10); border-radius:10px; padding:8px 6px; font-variant-numeric:tabular-nums; }
+body .wb-seite-text{ flex:1 1 auto; display:flex; flex-direction:column; min-width:0; }
+body .wb-seite-t{ font-weight:700; font-size:15px; line-height:1.25; }
+body .wb-seite-u{ font-size:13px; color:var(--tinte-hell); line-height:1.3; }
+body .wb-seite-stand{ flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:4px; min-width:44px; }
+body .wb-seite-stand svg{ width:26px; height:26px; color:#3d8a45; }
+body .wb-seite-stand .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+body .wb-zahl{ font-size:12px; color:var(--tinte-hell); font-variant-numeric:tabular-nums; }
+body .wb-mini{ display:block; width:44px; height:6px; border-radius:99px; background:var(--hafer); overflow:hidden; }
+body .wb-mini span{ display:block; height:100%; background:var(--honig); border-radius:99px; }
+body .wb-seite.fertig{ background:#f3f8ef; border-color:#cfe3c4; box-shadow:0 3px 0 #cfe3c4; }
+body .wb-seite.fertig .wb-seite-nr{ background:#dcefd2; color:#24592a; }
+
+body .wb-oben{ display:flex; align-items:center; gap:10px; margin:4px 0 10px; }
+body .wb-zurueck{ display:inline-flex; align-items:center; gap:2px; font:inherit; font-weight:700; font-size:14px;
+  color:var(--tinte); background:var(--birke); border:1.5px solid var(--birke-rand); border-radius:999px;
+  padding:7px 14px 7px 8px; box-shadow:0 3px 0 var(--birke-rand); cursor:pointer; }
+body .wb-zurueck svg{ width:20px; height:20px; }
+body .wb-zurueck:active{ transform:translateY(3px); box-shadow:none; }
+body .wb-oben-t{ flex:1 1 auto; font-size:13px; color:var(--tinte-hell); text-align:center; }
+body .wb-fortschritt{ margin:0 0 12px; }
+
+body .wb-karte{ padding:18px 16px 16px; display:flex; flex-direction:column; gap:12px; }
+body .wb-teil{ font-size:16px; font-weight:700; margin:0; color:var(--tinte); }
+body .wb-merke{ display:flex; gap:10px; align-items:flex-start; background:var(--honig-hell); border-radius:14px; padding:10px 12px; }
+body .wb-merke-figur{ width:32px; height:32px; flex:0 0 auto; }
+body .wb-merke-figur svg{ width:100%; height:100%; display:block; }
+body .wb-merke p{ margin:0; font-size:14px; line-height:1.45; color:var(--tinte); }
+body .wb-hinweis, body .wb-kontext, body .wb-heft{ margin:0; font-size:14px; line-height:1.45; color:var(--tinte-hell); }
+body .wb-kontext{ background:var(--hafer); border-radius:12px; padding:9px 12px; color:var(--tinte); }
+body .wb-auftrag{ margin:0; font-size:13px; font-weight:600; color:var(--tinte-hell); }
+body .wb-cue{ margin:0; font-size:17px; font-weight:700; line-height:1.4; color:var(--tinte); }
+body .wb-satz{ margin:0; font-size:18px; font-weight:600; line-height:2.3; color:var(--tinte); }
+
+body .wb-zeile{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:58px; padding:8px;
+  background:var(--hafer); border-radius:14px; border:2px dashed #e3d6bf; }
+body .wb-zeile.luecke{ display:inline-flex; vertical-align:middle; min-height:44px; min-width:110px; padding:4px 6px; margin:0 4px; line-height:1.2; }
+body .wb-zeile.liste{ flex-direction:column; align-items:stretch; }
+body .wb-zeile.voll{ border-style:solid; border-color:#ead9b6; }
+body .wb-zeile.wb-tick{ animation:wb-tick .22s cubic-bezier(.22,1,.36,1); }
+@keyframes wb-tick{ 0%{ transform:scale(.985); } 100%{ transform:none; } }
+body .wb-nowrap{ white-space:nowrap; }
+body .wb-nowrap .wb-zeile{ white-space:normal; }
+body .wb-leer{ font-size:14px; color:#9a8b74; padding:0 6px; }
+body .wb-ende{ font-size:20px; font-weight:700; color:var(--tinte); margin-left:-2px; }
+
+body .wb-vorrat{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; min-height:8px; }
+body .wb-vorrat.liste{ flex-direction:column; align-items:stretch; }
+body .wb-stein{ font:inherit; font-size:16px; font-weight:700; color:var(--tinte); cursor:pointer;
+  background:var(--birke); border:1.5px solid #e2cf9f; border-radius:12px; padding:9px 13px;
+  box-shadow:0 4px 0 #e2cf9f; transition:transform .1s ease, box-shadow .1s ease, background .15s ease; }
+body .wb-stein:active:not([disabled]){ transform:translateY(4px); box-shadow:0 0 0 #e2cf9f; }
+body .wb-stein:focus-visible{ outline:3px solid rgba(199,150,48,.55); outline-offset:2px; }
+body .wb-zeile .wb-stein{ background:#fff6df; box-shadow:0 3px 0 #e2cf9f; padding:7px 11px; }
+body .wb-stein.lang{ text-align:left; font-size:14px; font-weight:500; line-height:1.4; width:100%; }
+body .wb-stein.lang b{ display:inline-block; min-width:22px; height:22px; line-height:22px; text-align:center; margin-right:6px;
+  border-radius:6px; background:var(--honig-hell); font-weight:700; }
+body .wb-stein.daneben{ background:#f7ddd8 !important; border-color:#e8b0a8; box-shadow:0 3px 0 #e8b0a8 !important; color:#7a2a1f; }
+body .wb-stein.gut{ background:#dcefd2 !important; border-color:#a9d39a; box-shadow:0 3px 0 #a9d39a !important; color:#24592a; }
+body .wb-stein[disabled]{ cursor:default; opacity:1; }
+
+body .wb-rueck{ display:flex; flex-direction:column; gap:8px; }
+body .wb-rueck:empty{ display:none; }
+body .wb-tipp{ margin:0; background:#fbefd0; color:#5e4500; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.45; font-weight:600; }
+body .wb-tipp span{ font-weight:700; }
+body .wb-tipp.leise{ background:var(--hafer); color:var(--tinte-hell); font-weight:500; }
+
+body .wb-knoepfe{ display:flex; gap:10px; margin:14px 0 8px; }
+body .wb-knoepfe .btn{ margin:0; flex:1 1 0; width:auto; min-width:0; }
+body .wb-knoepfe #wb-leeren{ flex:0 0 auto; padding-left:18px; padding-right:18px; }
+body .wb-knoepfe.senkrecht{ flex-direction:column; }
+
+body .wb-ende-karte{ padding:18px 16px; display:flex; flex-direction:column; gap:16px; }
+body .wb-zahlen{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+body .wb-zahlen div{ background:var(--hafer); border-radius:12px; padding:10px 6px; text-align:center; display:flex; flex-direction:column; gap:2px; }
+body .wb-zahlen b{ font-size:20px; font-variant-numeric:tabular-nums; color:var(--tinte); }
+body .wb-zahlen span{ font-size:12px; color:var(--tinte-hell); line-height:1.3; }
+
+@media (prefers-reduced-motion: reduce){
+  body .wb-kl.gross .wb-kl-figur, body .wb-zeile.wb-tick{ animation:none; }
+}
 </style>
 </head>
 <body>
@@ -5046,7 +5170,7 @@ body .wb-fehler:empty{ display:none; }
    VOKABEL-DATEN  (Vokabeln 7 Juli)
 --------------------------------------------------- */
 const CATEGORY_NAME = "Beispiel Vokabeln";
-const APP_VERSION = "96.7 – Klotzi oben, Antworten sauber";
+const APP_VERSION = "97.1 – Workbook mit Bildern";
 
 /* Die Pakete, in denen die Woerter stecken. Reihenfolge hier =
    Reihenfolge auf dem Bildschirm. "klasse" ist vorbereitet: Sobald
@@ -7694,7 +7818,7 @@ function lingoraZurueckVerdrahten(){
 }
 
 /* ------------------------------------------- Der Knopf, der mitlaeuft */
-const LINGORA_STILL = ["quiz", "grammarquiz", "lingorafrage", "lingoraplan"];
+const LINGORA_STILL = ["quiz", "grammarquiz", "wbaufgabe", "lingorafrage", "lingoraplan"];
 
 /* Stummschaltung - pro Profil, damit Geschwister sich nicht ins Gehege
    kommen. Bewusst nur auf dem Geraet gespeichert: dafuer muessten sonst
@@ -10598,6 +10722,7 @@ function loadSave(){
     }
     if(typeof data.lingoraPlanAktiv === "string") state.lingoraPlanAktiv = data.lingoraPlanAktiv;
     if(data.gramGelesen && typeof data.gramGelesen === "object") state.gramGelesen = data.gramGelesen;
+    if(data.workbook && typeof data.workbook === "object") state.workbook = data.workbook;
     if(data.wortStand && typeof data.wortStand === "object") state.wortStand = data.wortStand;
     if(data.weggeworfen && typeof data.weggeworfen === "object") state.weggeworfen = data.weggeworfen;
     if(NOTEN_SCHLUESSEL[data.gradeKey]) state.gradeKey = data.gradeKey;
@@ -10642,6 +10767,7 @@ function saveProgress(){ if(state.guest) return;   // Testmodus speichert bewuss
       klasse: state.klasse || 0,
       gramDran: Array.isArray(state.gramDran) ? state.gramDran : null,
       lingoraPlanAktiv: state.lingoraPlanAktiv,
+      workbook: state.workbook,
       gramGelesen: state.gramGelesen,
       wortStand: state.wortStand,
       boxTreffer: state.boxTreffer,
@@ -10742,6 +10868,7 @@ const state = {
   grammarTopicId: null,
   gramKarte: 0,               // welche Erklaerkarte gerade dran ist
   gramGelesen: {},            // welche Themen einmal durchgelesen wurden
+  workbook: {},               // v97.0: geloeste Workbook-Aufgaben (nur Noki112)
   gramKartenAn: false,        // Stapel ausdruecklich noch einmal ansehen
   grammarSkills: {},      // {themenId: {r:"1101...", n:Gesamtzahl, ts:Zeitstempel}}
   grammarStatsReturnTo: "start",
@@ -11155,6 +11282,8 @@ function applyPlayerToState(player){
                                 : Object.assign({}, player.wortStand || {});
   state.boxTreffer = selbesKind ? boxTrefferVereinen(state.boxTreffer, player.boxTreffer)
                                 : Object.assign({}, player.boxTreffer || {});
+  state.workbook   = selbesKind ? wbVereinen(state.workbook, player.workbook)
+                                : wbVereinen({}, player.workbook);
   skinFrontAuffrischen();
   state.parentUnlocked = false;   // beim Profilwechsel wieder zusperren
   state.parentPinHash = player.parentPinHash || null;
@@ -11443,7 +11572,8 @@ function syncToCloud(){
          Plaene waren weg. In der Cloud kann das nicht passieren. */
       lingoraPlaene: lingoraPlaene(),
       weggeworfen: wegAlle(),
-      lingoraPlanAktiv: state.lingoraPlanAktiv || ""
+      lingoraPlanAktiv: state.lingoraPlanAktiv || "",
+      workbook: state.workbook || {}
 
     };
     /* Seit 73.0 in der Cloud, damit am Tablet nicht Klasse 6 und am Handy
@@ -13406,6 +13536,8 @@ function render(){
   if(state.screen==="start") return renderStart();
   if(state.screen==="uebenvokabeln") return renderUebenVokabeln();
   if(state.screen==="uebengrammatik") return renderUebenGrammatik();
+  if(state.screen==="workbook") return renderWorkbook();
+  if(state.screen==="wbaufgabe") return renderWbAufgabe();
   if(state.screen==="spielart") return renderSpielart();
   if(state.screen==="kartenwahl") return renderKartenWahl();
   if(state.screen==="eltern") return renderEltern();
@@ -13473,7 +13605,7 @@ const LOGO_DATA_URI = "logo-emblem.webp";
    das Neuzeichnen. Waehrend einer Runde ist sie weg: Dort zaehlt nur
    die Aufgabe, und ein Tipp daneben wuerde die Runde verlassen.
 ===================================================================== */
-const NAV_AUS = ["quiz", "grammarquiz", "milestone", "certificate", "grammarcertificate",
+const NAV_AUS = ["quiz", "grammarquiz", "wbaufgabe", "milestone", "certificate", "grammarcertificate",
                  "challengeend", "flutwahl", "aussprache", "aussprachefertig", "grammarintro",
                  "lingorafrage", "skinwerkstatt", "portraitwerkstatt", "parentconfirm",
                  "elternkonto", "confirmreward", "spielart", "impressum", "datenschutz", "info",
@@ -15123,6 +15255,12 @@ function hauptwahlHtml(){
         <span class="hk-t">Grammatik üben</span>
         <span class="hk-u">${grammatikThemenDerKlasse().length} Themen, Unit für Unit</span>
       </button>
+      ${wbFreigeschaltet() ? (()=>{ const g = wbGesamtStand(); return `
+      <button type="button" class="haupt-karte breit hk-workbook" id="hw-workbook">
+        <span class="hk-klotzi" aria-hidden="true">${KLOTZI_SVG}</span>
+        <span class="hk-wb-text"><span class="hk-t">Workbook</span>
+        <span class="hk-u">Klassenarbeit 2 · ${g.fertig} von ${g.gesamt} Aufgaben</span></span>
+      </button>`; })() : ""}
     </div>`;
 }
 
@@ -15955,6 +16093,7 @@ function startVerdrahten(){
     state.screen = "uebenvokabeln"; render();
   });
   zu('hw-grammatik', ()=>{ state.screen = "uebengrammatik"; render(); });
+  zu('hw-workbook', ()=>{ state.screen = "workbook"; render(); });
   /* Erst fragen, WELCHE Woerter. Vorher ging es sofort mit "Alle" los -
      und wer fuer einen Vokabeltest genau seine Liste ueben wollte,
      stand vor 448 Karten.
@@ -17668,9 +17807,9 @@ function bsKlotzi(text, weit){
      Klotzi die unterste Antwort verdeckt. Waehrend einer Runde laeuft er
      deshalb oben ueber Punkte- und Fortschrittsleiste - nie ueber Frage
      oder Antworten. */
-  if(document.body.classList.contains('runde-laeuft')){
+  if(document.body.classList.contains('runde-laeuft') || state.screen === "wbaufgabe"){
     let oben = 8;
-    const hud = document.querySelector('#app .hud') || document.querySelector('#app .progress-outer');
+    const hud = document.querySelector('#app .hud') || document.querySelector('#app .wb-oben') || document.querySelector('#app .progress-outer');
     if(hud){ const r = hud.getBoundingClientRect(); if(r.height) oben = Math.max(8, Math.round(r.top) - 6); }
     el.classList.add('oben');
     el.style.top = oben + 'px';
@@ -17759,6 +17898,502 @@ function blockSpassNachZeichnen(){
     state.bsFeier = false;
     bsKonfetti();
     setTimeout(()=>{ if(state.screen === "certificate") bsKlotzi(pickRandom(BS_ENDE), true); }, 1200);
+  }
+}
+
+/* =====================================================================
+   WORKBOOK (v97.0) - Uebungen fuer die zweite Klassenarbeit.
+
+   Vorerst nur fuer Noki112 freigeschaltet (wbFreigeschaltet). Jede
+   Aufgabe wird mit Wortbausteinen geloest - auch die freien Texte. Damit
+   das kein Ratespiel wird:
+   - Es liegen immer falsche Bausteine dazwischen, und zwar genau die
+     typischen Fehler (didn't went, was/were, goed, is/are, visiting
+     nach going to). Wer einen davon legt, bekommt den passenden Tipp.
+   - Erst beim zweiten Fehlversuch erscheint die Loesung, und die Aufgabe
+     kommt am Ende der Seite noch einmal dran.
+   - Vor jedem Abschnitt steht eine kurze Merkregel.
+   Lange Texte (Geschichte, E-Mail, Zeitungsartikel) werden Satz fuer
+   Satz gebaut, jeder Satz mit seinem Stichwort.
+   Bilder und Lesetexte aus dem Heft stehen bewusst NICHT in der App
+   (die Seite ist oeffentlich); die Aufgaben verweisen auf die Heftseite.
+===================================================================== */
+const WB_DATEN = [{"id":"s30","quelle":"Buch · S. 30","titel":"Life in the past","teile":[{"t":"1 · London vor 150 Jahren","h":"Ergänze was, were, wasn’t oder weren’t.","m":"was bei I, he, she, it – were bei you, we, they. Verneint: wasn’t / weren’t.","a":[{"f":"Life ___ very different in London 150 years ago.","a":"was"},{"f":"Many people ___ really poor.","a":"were"},{"f":"___ they poor too?","a":"Were"},{"f":"No, they ___.","a":"weren’t"},{"f":"Our great-great-great-grandfather ___ a teacher, so he had enough money.","a":"was"},{"f":"But he ___ rich.","a":"wasn’t"},{"f":"I think teachers ___ very strict in the past.","a":"were"},{"f":"___ your great-great-great-grandmother a teacher too?","a":"Was"},{"f":"No, she ___. Only a few women could go to university.","a":"wasn’t"},{"f":"But she ___ really clever.","a":"was"},{"f":"Why do you think she ___ smart?","a":"was"},{"f":"Her ideas ___ often really good.","a":"were"}]},{"t":"2 · Schools in England","h":"Setze das Verb ins Simple Past.","m":"Regelmäßig: Grundform + -ed (open → opened). Unregelmäßige Verben musst du kennen (bring → brought).","a":[{"f":"There ___ (be) no schools in England at all.","a":"were"},{"f":"Then the first schools ___ (open) – but only for boys!","a":"opened"},{"f":"Girls ___ (stay) at home.","a":"stayed"},{"f":"They ___ (work) hard too.","a":"worked"},{"f":"They ___ (help) their mothers with the housework.","a":"helped"},{"f":"School rules ___ (be) very strict.","a":"were"},{"f":"The teachers ___ (hit) the children for talking.","a":"hit"},{"f":"The children ___ (bring) firewood to school.","a":"brought"},{"f":"School ___ (start) early.","a":"started"},{"f":"It ___ (be) sometimes very boring.","a":"was"},{"f":"One teacher ___ (teach) reading, writing and maths.","a":"taught"},{"f":"Students ___ (write) on slates.","a":"wrote"},{"f":"Paper ___ (cost) a lot of money.","a":"cost"},{"f":"All the children ___ (sit) in one classroom.","a":"sat"},{"f":"The teacher ___ (take) turns to teach the younger and older children.","a":"took"}]},{"t":"3 · Questions about school","h":"Schreibe die Frage und die englische Kurzantwort.","m":"Fragen im Simple Past: Did + Person + Grundform? Kurzantwort: Yes, they did. / No, they didn’t.","a":[{"f":"students · write on paper","a":"Did the students write on paper? No, they didn’t."},{"f":"students · all sit in one classroom","a":"Did the students all sit in one classroom? Yes, they did."},{"f":"students · go to after-school clubs","a":"Did the students go to after-school clubs? No, they didn’t."},{"f":"students · use computers","a":"Did the students use computers? No, they didn’t."},{"f":"students · eat in the cafeteria","a":"Did the students eat in the cafeteria? No, they didn’t."},{"f":"students · bring firewood to school","a":"Did the students bring firewood to school? Yes, they did."},{"f":"students · learn about art and music","a":"Did the students learn about art and music? No, they didn’t."},{"f":"students · go to school early","a":"Did the students go to school early? Yes, they did."},{"f":"teachers · write on the board","a":"Did the teachers write on the board? Yes, they did."},{"f":"teachers · hit the students","a":"Did the teachers hit the students? Yes, they did."},{"f":"teachers · show films","a":"Did the teachers show films? No, they didn’t."},{"f":"teachers · teach reading, writing and maths","a":"Did the teachers teach reading, writing and maths? Yes, they did."},{"f":"teachers · go to school by car","a":"Did the teachers go to school by car? No, they didn’t."},{"f":"teachers · take turns to teach the younger and the older children","a":"Did the teachers take turns to teach the younger and the older children? Yes, they did."},{"f":"teachers · put exercises online","a":"Did the teachers put exercises online? No, they didn’t."}]}]},{"id":"s31","quelle":"Buch · S. 31","titel":"Stories from the past","teile":[{"t":"4 · Vor dem Internet","h":"Was haben deine Großeltern damals nicht gemacht? Bilde Sätze mit didn’t.","m":"Verneinung im Simple Past: didn’t + Grundform. Also „didn’t play“, nie „didn’t played“.","a":[{"f":"play video games","a":"My grandparents didn’t play video games."},{"f":"look for information online","a":"My grandparents didn’t look for information online."},{"f":"take selfies","a":"My grandparents didn’t take selfies."},{"f":"send messages","a":"My grandparents didn’t send messages."},{"f":"post photos","a":"My grandparents didn’t post photos."},{"f":"buy things in online shops","a":"My grandparents didn’t buy things in online shops."},{"f":"write texts on computers","a":"My grandparents didn’t write texts on computers."},{"f":"listen to music online","a":"My grandparents didn’t listen to music online."},{"f":"watch funny videos","a":"My grandparents didn’t watch funny videos."}]},{"t":"5 · Jacob’s story","h":"Erzähle zu jedem Bild im Simple Past. Die Bilder findest du im Heft.","m":"Erzähle im Simple Past. Achte auf unregelmäßige Verben: have → had, win → won, run → ran.","a":[{"f":"Bild A: Jacob – trouble with Mike · not work hard enough · parents – very angry","a":"Jacob had trouble with Mike.","n":"1/2"},{"f":"Bild A: Jacob – trouble with Mike · not work hard enough · parents – very angry","a":"He didn’t work hard enough and his parents were angry.","n":"2/2"},{"f":"Bild B: Mike – wait for Jacob outside school · steal his pocket money · Jacob – feel awkward","a":"Mike waited for Jacob outside school and stole his pocket money.","n":"1/2"},{"f":"Bild B: Mike – wait for Jacob outside school · steal his pocket money · Jacob – feel awkward","a":"Jacob felt awkward.","n":"2/2"},{"f":"Bild C: Jacob – stay in bed all day · mum – get worried · not know what to do","a":"Jacob stayed in bed all day.","n":"1/2"},{"f":"Bild C: Jacob – stay in bed all day · mum – get worried · not know what to do","a":"His mum was worried and didn’t know what to do.","n":"2/2"},{"f":"Bild D: Jacob – good idea · Mike – always win school race · Jacob – get up early, run around park","a":"Jacob had an idea.","n":"1/2"},{"f":"Bild D: Jacob – good idea · Mike – always win school race · Jacob – get up early, run around park","a":"Mike always won the school race, so Jacob got up early and ran around the park.","n":"2/2"},{"f":"Bild E: day of school race · Jacob – feel nervous · Mike – laugh at him · race – start","a":"On the day of the race Jacob felt nervous.","n":"1/3"},{"f":"Bild E: day of school race · Jacob – feel nervous · Mike – laugh at him · race – start","a":"Mike laughed at him.","n":"2/3"},{"f":"Bild E: day of school race · Jacob – feel nervous · Mike – laugh at him · race – start","a":"Then the race started.","n":"3/3"},{"f":"Bild F: Jacob – very fast · Mike – shocked · Jacob – win race · no more trouble","a":"Jacob was very fast and won.","n":"1/3"},{"f":"Bild F: Jacob – very fast · Mike – shocked · Jacob – win race · no more trouble","a":"Mike was shocked.","n":"2/3"},{"f":"Bild F: Jacob – very fast · Mike – shocked · Jacob – win race · no more trouble","a":"Jacob had no more trouble with Mike.","n":"3/3"}]},{"t":"6 · Time travelling","h":"","m":"Schreiben: kurze Sätze im Simple Past, Gefühle mit felt (nervous, sad, happy).","a":[{"f":"Einstieg: etwas Seltsames ist passiert","a":"Something strange happened to me yesterday.","n":"1/5","ctx":"Du besuchst eine Schule vor 100 Jahren. Erzähle deinen Freunden davon. Ideen: 40 Kinder, fremde Kleidung, ein klingelndes Smartphone."},{"f":"plötzlich: Klasse mit 40 Kindern","a":"Suddenly I was in a classroom with forty children.","n":"2/5"},{"f":"alle starren auf deine Kleidung","a":"Everyone stared at my clothes.","n":"3/5"},{"f":"dein Handy klingelt – der Lehrer ist wütend","a":"My phone rang and the teacher got angry.","n":"4/5"},{"f":"du versuchst es zu erklären","a":"I tried to explain.","n":"5/5"}]}]},{"id":"s56","quelle":"Buch · S. 56","titel":"Plans for London","teile":[{"t":"1a · Future plans","h":"Verben: be · go · look at · show · not listen to · tell · not feed. Ergänze die ganze going-to-Form.","m":"Pläne: am / is / are + going to + Grundform. Verneint: is not going to …","a":[{"f":"Ryan ___ Ty about the history of the city.","a":"is going to tell"},{"f":"He ___ him interesting places.","a":"is going to show"},{"f":"Ruby and Karam ___ Ryan because he talks too much.","a":"are not going to listen to"},{"f":"Sunday ___ a wheelchair day for Mrs Kwan.","a":"is going to be"},{"f":"She and the girls ___ to places with easy wheelchair access.","a":"are going to go"},{"f":"Mr Eaton ___ the Crown Jewels at the Tower.","a":"is going to look at"},{"f":"He ___ the ravens.","a":"is not going to feed"}]},{"t":"1b · Ask a partner","h":"Bilde zu jedem Ort die Frage mit going to. Das Beispiel im Heft zeigt den Aufbau.","m":"Frage: Are you going to …? / Is he going to …? Kurzantwort: Yes, I am. / No, he isn’t.","a":[{"f":"Covent Garden – stelle die Frage.","a":"Are Ty and his friends going to go to Covent Garden?"},{"f":"St James’s Park – stelle die Frage.","a":"Are Ty and his friends going to go to St James’s Park?"},{"f":"Millennium Bridge – stelle die Frage.","a":"Are Ty and his friends going to go to Millennium Bridge?"},{"f":"the Tower of London – stelle die Frage.","a":"Are Ty and his friends going to go to the Tower of London?"},{"f":"the Tate Modern Museum – stelle die Frage.","a":"Are Ty and his friends going to go to the Tate Modern Museum?"}]}]},{"id":"s17","quelle":"Fit für Tests · S. 17","titel":"Holidays & summer camp","teile":[{"t":"3 · On holiday in Egypt","h":"Setze die Verben ins Simple Past.","m":"Regelmäßig: Grundform + -ed (open → opened). Unregelmäßige Verben musst du kennen (bring → brought).","a":[{"f":"Sean and his family ___ (fly) to Egypt from Heathrow Airport.","a":"flew"},{"f":"It ___ (be) so cold in London!","a":"was"},{"f":"Then they ___ (arrive) in Egypt.","a":"arrived"},{"f":"They ___ (walk) out of the airport.","a":"walked"},{"f":"They ___ (try) lots of different food.","a":"tried"},{"f":"They ___ (have) trips to interesting places.","a":"had"},{"f":"They ___ (ride) on camels too.","a":"rode"},{"f":"Sean’s dad ___ (feel) sick.","a":"felt"},{"f":"When the others ___ (be) on their camels …","a":"were"},{"f":"… he just ___ (say), “Give me the camera.”","a":"said"}]},{"t":"4a · Summer camp","h":"Bilde ganze Sätze im Simple Past. Die Bilder findest du im Heft.","m":"Regelmäßig: Grundform + -ed (open → opened). Unregelmäßige Verben musst du kennen (bring → brought).","a":[{"f":"Andy · go rock climbing","a":"Andy went rock climbing."},{"f":"Marion · sing in the camp choir","a":"Marion sang in the camp choir."},{"f":"Mo · paint some pictures","a":"Mo painted some pictures."},{"f":"Sue · swim in the sea every day","a":"Sue swam in the sea every day."},{"f":"Lisa · take lots of photos","a":"Lisa took lots of photos."},{"f":"After the camp show · the girls and boys · clap","a":"After the camp show the girls and boys clapped."}]},{"t":"4b · Your dream camp","h":"","m":"Schreiben: kurze Sätze im Simple Past, Gefühle mit felt (nervous, sad, happy).","a":[{"f":"Satz 1: Was hast du gemacht?","a":"I swam in the lake.","n":"1/2","ctx":"Was hast du in deinem Traumcamp gemacht? Schreibe zwei Sätze."},{"f":"Satz 2: am Abend","a":"In the evening I sang with my friends.","n":"2/2"}]}]},{"id":"s18","quelle":"Fit für Tests · S. 18","titel":"Back at school","teile":[{"t":"1 · After the holidays","h":"Wähle für jede Lücke das passende Wort. Eins bleibt übrig.","m":"Lies den ganzen Satz, bevor du wählst. Ein Wort aus der Liste bleibt übrig.","a":[{"f":"How was your first day ___?","a":"back at school"},{"f":"There’s an ___ in our class now, Aliyah.","a":"American student"},{"f":"She’s from an ___.","a":"exchange school"},{"f":"Aliyah is nice, but she ___ today. Everything was new.","a":"was confused"},{"f":"Did you ___?","a":"show her around"},{"f":"Aliyah and I are ___ already!","a":"best buddies"},{"f":"I ___ in class too.","a":"sit next to her"},{"f":"Did she ___ school in America?","a":"tell you about"},{"f":"They don’t ___ at school.","a":"wear a uniform"},{"f":"We ___ with Mrs Roberts today.","a":"had humanities"}],"bank":1},{"t":"2 · Karam did, but Lily didn’t","h":"Nenne zuerst das Verb in Karams Satz. Schreibe dann den verneinten Satz über Lily.","m":"Verneinung im Simple Past: didn’t + Grundform. Also „didn’t play“, nie „didn’t played“.","a":[{"f":"Karam tidied up his room.","a":"tidied up","art":"v"},{"f":"Karam tidied up his room. → Lily?","a":"Lily didn’t tidy up her room."},{"f":"Karam went to Greenwich Park.","a":"went","art":"v"},{"f":"Karam went to Greenwich Park. → Lily?","a":"Lily didn’t go to Greenwich Park."},{"f":"Karam made a cake.","a":"made","art":"v"},{"f":"Karam made a cake. → Lily?","a":"Lily didn’t make a cake."},{"f":"Karam did his homework.","a":"did","art":"v"},{"f":"Karam did his homework. → Lily?","a":"Lily didn’t do her homework."},{"f":"Karam saw his friends.","a":"saw","art":"v"},{"f":"Karam saw his friends. → Lily?","a":"Lily didn’t see her friends."},{"f":"Karam ate burgers. They were real American burgers.","a":"ate were","art":"v"},{"f":"Karam ate burgers. They were real American burgers. → Lily?","a":"Lily ate burgers too, but they weren’t real American burgers."},{"f":"Karam was tired in the evening.","a":"was","art":"v"},{"f":"Karam was tired in the evening. → Lily?","a":"Lily wasn’t tired in the evening."}]}]},{"id":"s19","quelle":"Fit für Tests · S. 19","titel":"Questions about trips","teile":[{"t":"3 · Did you enjoy the trip?","h":"Bilde die passende Frage mit Did, Was oder Were.","m":"Fragen im Simple Past: Did + Person + Grundform? Kurzantwort: Yes, they did. / No, they didn’t.","a":[{"f":"you · trip? — Yes, I enjoyed it.","a":"Did you enjoy the trip?"},{"f":"you · by bus? — No, we went by train.","a":"Did you go by bus?"},{"f":"train ride · OK? — Yes, it was OK.","a":"Was the train ride OK?"},{"f":"you · Film Museum? — Yes, we visited the museum.","a":"Did you visit the Film Museum?"},{"f":"you · museum? — No, I didn’t like it.","a":"Did you like the museum?"},{"f":"you · tired · at the end of the trip? — Yes, we were really tired.","a":"Were you tired at the end of the trip?"}]},{"t":"4 · Two different school trips","h":"Stelle eine Frage mit Fragewort. Die Antwort hilft dir.","m":"Fragewort + did + Person + Grundform: Where did you go?","a":[{"f":"place · visit — We visited California.","a":"Which place did you visit on your school trip?|What place did you visit on your school trip?"},{"f":"go — Our class went to New York.","a":"Where did your class go?|Where did you go?"},{"f":"not like — Because it was cold and we did too many things.","a":"Why didn’t you like it?|Why didn’t your class like it?"},{"f":"visit — We visited lots of museums.","a":"What did you visit?"},{"f":"be happy — Because our activities were fun.","a":"Why were you happy?"},{"f":"do — We went rock climbing and did other cool sports.","a":"What did you do?"},{"f":"come back — Last Sunday.","a":"When did you come back?"}]}]},{"id":"s20","quelle":"Fit für Tests · S. 20","titel":"The first day back","teile":[{"t":"1 · Our new timetable","h":"Höre Track A1 aus deinem Heft. Die Originalaufnahme und der Lösungsschlüssel liegen hier nicht vor. Trage die sechs fehlenden Angaben ein.","m":"","a":[{"f":"French – what is different?","art":"h"},{"f":"Which subject has four lessons each week?","art":"h"},{"f":"PE – what is different?","art":"h"},{"f":"Which subject has a new teacher?","art":"h"},{"f":"Coding – what is different?","art":"h"},{"f":"Which club is only for year 7?","art":"h"}],"hoeren":1},{"t":"2 · Gillian’s best friend","h":"Lies die Geschichte im Heft (S. 20). Bring die Abschnitte in die richtige Reihenfolge.","m":"","a":[{"art":"o","f":"Tippe die Abschnitte in der Reihenfolge der Geschichte an.","a":"C|A|D|F|B|E","teile":{"A":"Gillian sits next to the narrator. Science, then French – everyone is bored.","B":"Mr Aubert is angry and wants extra work at home. That isn’t fair!","C":"First day back at school. A new girl, Gillian, is in the class – but first there is assembly.","D":"A quiet “Meow!” – there is a little cat in a sports bag. The narrator laughs.","E":"The cat jumps out of the bag, everyone laughs and there is no extra work.","F":"Mr Aubert hears the laugh. “What’s so funny?” – “Nothing.”"}}]}]},{"id":"s21","quelle":"Fit für Tests · S. 21","titel":"Toni’s year in Germany","teile":[{"t":"3 · A school magazine article","h":"Schreibe aus Tonis Sicht acht Sätze. Beschreibe alle vier Bilder und ergänze eigene Ideen. Die Bilder findest du im Heft.","m":"Schreiben: kurze Sätze im Simple Past, Gefühle mit felt (nervous, sad, happy).","a":[{"f":"first day at German school · lots of questions","a":"On my first day everyone asked me lots of questions.","n":"1/8","ctx":"My time in Germany was great!"},{"f":"felt nervous","a":"I felt nervous at first.","n":"2/8"},{"f":"at school in Germany · no school uniform","a":"We didn’t wear a school uniform.","n":"3/8"},{"f":"wore my favourite hoodie","a":"I wore my favourite hoodie.","n":"4/8"},{"f":"after winter holidays · class trip to Berlin","a":"After the winter holidays we went to Berlin.","n":"5/8"},{"f":"saw the Brandenburg Gate","a":"We saw the Brandenburg Gate.","n":"6/8"},{"f":"last day in Germany · farewell party","a":"On my last day my friends organised a farewell party.","n":"7/8"},{"f":"felt sad · said goodbye","a":"I felt sad when I said goodbye.","n":"8/8"}]}]},{"id":"s22","quelle":"Fit für Tests · S. 22","titel":"Holidays & school clubs","teile":[{"t":"1 · Summer holidays","h":"Höre den Originaltrack A2 aus deinem Heft. Antworte in Stichworten. Aufnahme und Lösungsschlüssel liegen hier nicht vor.","m":"","a":[{"f":"Adeeba · Where did they go?","art":"h"},{"f":"Adeeba · How did they get there?","art":"h"},{"f":"Adeeba · What did they like most?","art":"h"},{"f":"Jonathan · Where did they go?","art":"h"},{"f":"Jonathan · How did they get there?","art":"h"},{"f":"Jonathan · What did they like most?","art":"h"},{"f":"Mrs Marsh · Where did they go?","art":"h"},{"f":"Mrs Marsh · How did they get there?","art":"h"},{"f":"Mrs Marsh · What did they like most?","art":"h"}],"hoeren":1}]},{"id":"s23","quelle":"Fit für Tests · S. 23","titel":"Helping Abigail","teile":[{"t":"2 · Clubs at a German school","h":"Erkläre Abigail die Informationen aus dem Aushang in eigenen englischen Worten. Die Bilder findest du im Heft.","m":"Mediation: Du erklärst den Inhalt mit eigenen, einfachen englischen Sätzen – nicht Wort für Wort.","a":[{"f":"What’s this text about?","a":"It’s about three new clubs at our school."},{"f":"What’s a Blumenwiese?","a":"It’s a meadow full of flowers."},{"f":"What’s the idea behind a field like that?","a":"It gives bees and butterflies a place to live and find food."},{"f":"Do you need to bring your own camera?","a":"No. The photography club has all the equipment you need."},{"f":"What’s this about the best picture?","a":"Every year students can enter a photo competition.","n":"1/2","ctx":"What’s this about the best picture?"},{"f":"What’s this about the best picture?","a":"The best picture wins a prize.","n":"2/2"},{"f":"Does the book club have special events?","a":"They visit the Frankfurt Book Fair every year and organise a book sale before the summer holidays."},{"f":"Do you have to pay for the clubs?","a":"The clubs are free.","n":"1/2","ctx":"Do you have to pay for the clubs?"},{"f":"Do you have to pay for the clubs?","a":"Only special trips cost extra.","n":"2/2"}]},{"t":"3 · School fairs","h":"","m":"Schreiben: kurze Sätze im Simple Past, Gefühle mit felt (nervous, sad, happy).","a":[{"f":"Begrüßung + Wetter","a":"Dear Sue, We had lovely weather for our school fair.","n":"1/8","ctx":"Schreibe Sue eine E-Mail mit acht Sätzen. Erzähle vom Wetter, den Besuchern, deinem Kuchenverkauf, dem Wettbewerb und den Fotos auf der Schulwebsite. Frage Sue nach ihrem Job, Wettbewerben und Fotos."},{"f":"viele Besucher","a":"Lots of people came.","n":"2/8"},{"f":"dein Kuchenverkauf","a":"I sold cakes with my friends.","n":"3/8"},{"f":"Wettbewerb mit Preis","a":"We had a competition with a prize.","n":"4/8"},{"f":"Fotos auf der Schulwebsite","a":"You can see our photos on the school website.","n":"5/8"},{"f":"Frage nach Sues Job","a":"What was your job?","n":"6/8"},{"f":"Frage nach Wettbewerben","a":"Did you have any competitions?","n":"7/8"},{"f":"Frage nach Fotos","a":"Where can I see your photos?","n":"8/8"}]}]},{"id":"s24","quelle":"Fit für Tests · S. 24","titel":"A visit to London","teile":[{"t":"1 · Transport and tourism","h":"Benenne die nummerierten Dinge und Personen auf Englisch. Die Bilder findest du im Heft.","m":"Lies den ganzen Satz, bevor du wählst. Ein Wort aus der Liste bleibt übrig.","a":[{"f":"Heft S. 24 – Nummer 1","a":"taxi|cab|black cab","art":"w"},{"f":"Heft S. 24 – Nummer 2","a":"taxi driver|driver|cab driver","art":"w"},{"f":"Heft S. 24 – Nummer 3","a":"passenger|passengers","art":"w"},{"f":"Heft S. 24 – Nummer 4","a":"bridge","art":"w"},{"f":"Heft S. 24 – Nummer 5","a":"tourist information centre|tourist information center|tourist information|visitor centre","art":"w"},{"f":"Heft S. 24 – Nummer 6","a":"tour guide|guide|tourist guide","art":"w"},{"f":"Heft S. 24 – Nummer 7","a":"museum","art":"w"},{"f":"Heft S. 24 – Nummer 8","a":"tourist|tourists|double-decker bus|bus|sightseeing bus|tour bus","art":"w"}]},{"t":"2 · A wedding in London","h":"Wähle für jede Lücke das passende Wort. Eins bleibt übrig.","m":"Lies den ganzen Satz, bevor du wählst. Ein Wort aus der Liste bleibt übrig.","a":[{"f":"I’ve checked the ___ to the cathedral on its website.","a":"access"},{"f":"The old ___ in London are not easy for me.","a":"buildings"},{"f":"They have too many ___ and not enough lifts.","a":"stairs"},{"f":"I often can’t ___ them.","a":"get into"},{"f":"The cathedral has a ___ for wheelchair users.","a":"ramp"},{"f":"Sally and I are going to go there by ___.","a":"public transport"},{"f":"It’s difficult to ___ London by Tube.","a":"get around"}],"bank":1}]},{"id":"s25","quelle":"Fit für Tests · S. 25","titel":"A trip to Covent Garden","teile":[{"t":"3 · Saturday plans","h":"Ergänze die going-to-Form. Probiere die Kurzformen.","m":"Pläne: am / is / are + going to + Grundform. Verneint: is not going to …","a":[{"f":"Ryan and Ruby ___ (visit) Covent Garden on Saturday.","a":"are going to visit"},{"f":"They ___ (show) me a new street artist.","a":"are going to show"},{"f":"She ___ (paint) cool pictures.","a":"is going to paint"},{"f":"They ___ (go) there in the afternoon.","a":"are going to go"},{"f":"We ___ (take) the Tube.","a":"are going to take"},{"f":"It ___ (be) great fun!","a":"is going to be"}]},{"t":"4 · Travels","h":"Bilde ganze Sätze im going-to future.","m":"Pläne: am / is / are + going to + Grundform. Verneint: is not going to …","a":[{"f":"we · travel · to England","a":"We are going to travel to England."},{"f":"they · not book · bus trip","a":"They are not going to book a bus trip.|They are not going to book the bus trip."},{"f":"you · walk around · Greenwich","a":"You are going to walk around Greenwich."},{"f":"I · not visit · central London","a":"I am not going to visit central London."}]},{"t":"5 · What are they going to do?","h":"Ergänze die fehlende Frageform oder Kurzantwort.","m":"Frage: Are you going to …? / Is he going to …? Kurzantwort: Yes, I am. / No, he isn’t.","a":[{"f":"Hi Ruby, ___ (you / go shopping) on Saturday?","a":"Are you going to go shopping"},{"f":"Ruby · ✗ · I’m going to play football with Karam.","a":"No, I’m not."},{"f":"___ (Ryan / be) there too?","a":"Is Ryan going to be"},{"f":"Ruby · ✗ · He’s going to meet Ty.","a":"No, he isn’t."},{"f":"___ (you / see) your mum at the weekend?","a":"Are you going to see"},{"f":"Lily · ✓ · but only on Saturday.","a":"Yes, I am."},{"f":"___ (Ryan / meet) Ty on Sunday too?","a":"Is Ryan going to meet"},{"f":"Ruby · ✓ · We’re all going to go to Hyde Park.","a":"Yes, he is."}]}]},{"id":"s29","quelle":"Fit für Tests · S. 29","titel":"A spooky party","teile":[{"t":"3 · Ruby’s party","h":"Ergänze die richtige going-to-Form.","m":"Frage: Are you going to …? / Is he going to …? Kurzantwort: Yes, I am. / No, he isn’t.","a":[{"f":"___ (you / come) to Ruby’s party on Saturday?","a":"Are you going to come"},{"f":"No, I ___ (not go) to the party. I have a football match.","a":"am not going to go"},{"f":"We ___ (have) scary costumes and spooky food.","a":"are going to have"},{"f":"___ (party / start) earlier than 5 p.m.?","a":"Is the party going to start"},{"f":"Without a spooky costume, Ruby ___ (not let) you into the house.","a":"is not going to let"},{"f":"I ___ (be) our science teacher!","a":"am going to be"}]}]}];
+const WB_THEMA = { s30:"Simple Past: was / were, Fragen", s31:"Simple Past: didn’t, erzählen",
+  s56:"going to", s17:"Simple Past", s18:"Vokabeln, didn’t", s19:"Fragen im Simple Past",
+  s20:"Lesen", s21:"Schreiben", s22:"Hören – im Heft", s23:"Mediation, E-Mail",
+  s24:"Vokabeln", s25:"going to", s29:"going to" };
+
+/* v97.1 - Eigene Bilder statt Heftscans (Ordner wb/). Zugeordnet wird
+   hier, damit die Aufgabendaten oben unveraendert bleiben. */
+const WB_LONDON_PUNKTE = [[24.4,78],[23.6,58],[13.6,58],[32,36],[77,44],[67.5,58],[67,19],[55,53]];
+const WB_AUSHANG = `
+  <p class="wb-aus-titel">Neue AGs!</p>
+  <p>Ab diesem Halbjahr gibt es drei neue AGs an unserer Schule. Mitmachen ist kostenlos – nur besondere Ausflüge kosten extra.</p>
+  <p><b>Naturschutz-AG „Blumenwiese“:</b> Hinter der Turnhalle legen wir eine Wiese voller Blumen an. Dort finden Bienen und Schmetterlinge Futter und ein Zuhause. Donnerstags, 14 Uhr.</p>
+  <p><b>Foto-AG:</b> Du brauchst keine eigene Kamera – Kameras und Ausrüstung stellen wir. Jedes Jahr gibt es einen Fotowettbewerb, und das beste Bild gewinnt einen Preis.</p>
+  <p><b>Bücher-AG:</b> Wir lesen zusammen und reden über Bücher. Jedes Jahr fahren wir zur Frankfurter Buchmesse, und vor den Sommerferien veranstalten wir einen Bücherverkauf.</p>`;
+(function wbBilderZuordnen(){
+  const finde = (id, re)=>{ const s = WB_DATEN.find(p => p.id === id); return s && s.teile.find(t => re.test(t.t)); };
+  const weg = t => { if(t && t.h) t.h = t.h.replace(" Die Bilder findest du im Heft.", "").replace("Die Bilder findest du im Heft.", ""); };
+  const jacob = finde("s31", /Jacob/);
+  if(jacob){ weg(jacob); jacob.a.forEach(a=>{ const m = String(a.f).match(/^Bild ([A-F])/); if(m) a.bild = "wb/jacob-" + m[1].toLowerCase(); }); }
+  const camp = finde("s17", /^4a/);
+  if(camp){ weg(camp); camp.a.forEach((a, i)=>{ a.bild = "wb/camp-" + (i + 1); }); }
+  const toni = finde("s21", /magazine/);
+  if(toni){ weg(toni); toni.a.forEach((a, i)=>{ a.bild = "wb/toni-" + (Math.floor(i / 2) + 1); }); }
+  const london = finde("s24", /Transport/);
+  if(london){ weg(london); london.london = true;
+    london.h = "Schau dir das Bild an. Wie heißt das markierte Ding oder die markierte Person auf Englisch?";
+    london.a.forEach(a=>{ const n = String(a.f).match(/(\d+)$/); if(n){ a.nr = Number(n[1]); a.f = "Was ist Nummer " + n[1] + "?"; } }); }
+  const clubs = finde("s23", /Clubs/);
+  if(clubs){ weg(clubs); clubs.aushang = true;
+    clubs.h = "Abigail versteht den deutschen Aushang nicht. Erkläre ihr auf Englisch, was drinsteht."; }
+})();
+
+function wbFreigeschaltet(){
+  return String(state.playerName || "").trim().toLowerCase() === "noki112";
+}
+function wbStand(){
+  if(!state.workbook || typeof state.workbook !== "object") state.workbook = {};
+  if(!state.workbook.erledigt || typeof state.workbook.erledigt !== "object") state.workbook.erledigt = {};
+  return state.workbook;
+}
+/* Zwei Geraete, ein Kind: pro Aufgabe gilt der bessere Stand
+   (1 = beim ersten Versuch, 2 = spaeter geschafft). */
+function wbVereinen(a, b){
+  const e = Object.assign({}, (a && a.erledigt) || {});
+  Object.entries((b && b.erledigt) || {}).forEach(([k, v])=>{
+    if(!e[k] || v < e[k]) e[k] = v;
+  });
+  return { erledigt: e, zuletzt: (a && a.zuletzt) || (b && b.zuletzt) || "" };
+}
+function wbSeite(id){ return WB_DATEN.find(p => p.id === id); }
+function wbAufgaben(seite){
+  const liste = [];
+  seite.teile.forEach((teil, ti)=>teil.a.forEach((a, ai)=>{
+    if(a.art === "h") return;
+    liste.push({ key: seite.id + "." + ti + "." + ai, ti, ai });
+  }));
+  return liste;
+}
+function wbSeitenStand(seite){
+  const e = wbStand().erledigt, alle = wbAufgaben(seite);
+  return { fertig: alle.filter(x => e[x.key]).length, gesamt: alle.length };
+}
+function wbGesamtStand(){
+  let f = 0, g = 0;
+  WB_DATEN.forEach(s=>{ const st = wbSeitenStand(s); f += st.fertig; g += st.gesamt; });
+  return { fertig: f, gesamt: g };
+}
+function wbNaechsteSeite(){
+  return WB_DATEN.find(s=>{ const st = wbSeitenStand(s); return st.gesamt && st.fertig < st.gesamt; }) || null;
+}
+function wbSpeichern(){ try{ saveProgress(); }catch(e){} try{ syncToCloud(); }catch(e){} }
+
+/* --- Bausteine und Ablenker --------------------------------------- */
+const WB_UNREGEL = { be:"was", go:"went", see:"saw", do:"did", eat:"ate", make:"made", have:"had",
+  take:"took", teach:"taught", write:"wrote", sit:"sat", bring:"brought", fly:"flew", ride:"rode",
+  feel:"felt", say:"said", sing:"sang", swim:"swam", steal:"stole", win:"won", get:"got", run:"ran",
+  buy:"bought", tell:"told", come:"came", give:"gave", wear:"wore", sell:"sold", know:"knew",
+  think:"thought", hear:"heard", meet:"met", ring:"rang" };
+const WB_VERGANGEN = {};
+Object.entries(WB_UNREGEL).forEach(([g, v])=>{ WB_VERGANGEN[v] = g; });
+const WB_REGEL = { opened:"open", stayed:"stay", worked:"work", helped:"help", started:"start",
+  arrived:"arrive", walked:"walk", tried:"try", painted:"paint", clapped:"clap", waited:"wait",
+  visited:"visit", enjoyed:"enjoy", liked:"like", stared:"stare", happened:"happen",
+  organised:"organise", tidied:"tidy", laughed:"laugh", talked:"talk", played:"play" };
+const WB_GRUND = new Set(Object.keys(WB_UNREGEL).concat(Object.values(WB_REGEL),
+  ["listen", "show", "look", "feed", "travel", "book", "visit", "paint", "come", "let", "start",
+   "explain", "post", "send", "watch", "use", "learn", "put", "check", "play", "tidy", "enjoy", "like"]));
+const WB_TIPP = {
+  wasWere: "was steht bei I, he, she, it – were bei you, we, they.",
+  didGrund: "Nach did und didn’t steht immer die Grundform.",
+  vergangen: (g, v)=>"Hier brauchst du die Vergangenheit: " + g + " → " + v + ".",
+  unregel: (f, v)=>"Unregelmäßiges Verb: nicht „" + f + "“, sondern „" + v + "“.",
+  regel: "Regelmäßige Verben bekommen im Simple Past -ed.",
+  doDid: "In der Vergangenheit heißt es did, nicht do.",
+  dontDidnt: "Vergangenheit verneint: didn’t, nicht don’t.",
+  amIsAre: "I am, he/she/it is, you/we/they are – dann going to.",
+  goingGrund: "Nach going to steht die Grundform – ohne -ing.",
+  kurz: "Die Kurzantwort richtet sich nach der Person: he → isn’t, you/they → aren’t.",
+  fremd: "Dieses Wort gehört nicht in den Satz.",
+  verneint: "Lies den Satz genau: Ist er verneint oder nicht?"
+};
+function wbGross(w, wie){ return /^[A-Z]/.test(wie) ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
+function wbFalschEd(g){
+  if(/e$/.test(g)) return g + "d";
+  if(/^[^aeiou]*[aeiou][bdgmnprt]$/.test(g)) return g + g.slice(-1) + "ed";
+  return g + "ed";
+}
+function wbIng(g){
+  if(g === "be") return "being";
+  if(/[^e]e$/.test(g)) return g.slice(0, -1) + "ing";
+  return g + "ing";
+}
+function wbVergangenVon(g){
+  if(WB_UNREGEL[g]) return WB_UNREGEL[g];
+  const r = Object.entries(WB_REGEL).find(([, b]) => b === g);
+  if(r) return r[0];
+  if(/e$/.test(g)) return g + "d";
+  if(/[^aeiou]y$/.test(g)) return g.slice(0, -1) + "ied";
+  return g + "ed";
+}
+function wbOhneEnde(text){
+  const m = String(text).trim().match(/^(.*?)([.?!]*)$/);
+  return { kern: m[1].trim(), ende: m[2] || "" };
+}
+function wbWoerter(text){ return wbOhneEnde(text).kern.split(/\s+/).filter(Boolean); }
+function wbNorm(w){
+  return String(w).toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?;:]+$/g, "");
+}
+function wbAblenker(woerter, sollAnzahl, nachbarn){
+  const k = woerter.map(w => wbNorm(w));
+  const vorhanden = new Set(k);
+  const kand = [];
+  const dazu = (t, tipp)=>{ if(!vorhanden.has(wbNorm(t)) && !kand.some(x => wbNorm(x.t) === wbNorm(t))) kand.push({ t, tipp }); };
+  k.forEach((w, i)=>{
+    const roh = woerter[i].replace(/[,;:]+$/, "");
+    const vorher = k.slice(Math.max(0, i - 3), i);
+    const nachDid = vorher.some(v => v === "did" || v === "didn't");
+    if(w === "was"){ dazu(wbGross("were", roh), WB_TIPP.wasWere); dazu("wasn’t", WB_TIPP.verneint); }
+    else if(w === "were"){ dazu(wbGross("was", roh), WB_TIPP.wasWere); dazu("weren’t", WB_TIPP.verneint); }
+    else if(w === "wasn't"){ dazu("weren’t", WB_TIPP.wasWere); dazu("was", WB_TIPP.verneint); }
+    else if(w === "weren't"){ dazu("wasn’t", WB_TIPP.wasWere); dazu("were", WB_TIPP.verneint); }
+    else if(w === "did") dazu(wbGross("do", roh), WB_TIPP.doDid);
+    else if(w === "didn't") dazu("don’t", WB_TIPP.dontDidnt);
+    else if(w === "isn't") dazu("aren’t", WB_TIPP.kurz);
+    else if(w === "aren't") dazu("isn’t", WB_TIPP.kurz);
+    else if(w === "am" || w === "is" || w === "are"){
+      const rest = ["am", "is", "are"].filter(x => x !== w);
+      dazu(wbGross(rest[Math.floor(Math.random() * 2)], roh), WB_TIPP.amIsAre);
+    }
+    else if(nachDid && WB_GRUND.has(w)) dazu(wbVergangenVon(w), WB_TIPP.didGrund);
+    else if(k[i - 1] === "to" && k[i - 2] === "going" && WB_GRUND.has(w)) dazu(wbIng(w), WB_TIPP.goingGrund);
+    else if(WB_VERGANGEN[w] && w !== "did"){
+      const g = WB_VERGANGEN[w];
+      dazu(g, WB_TIPP.vergangen(g, w));
+      if(g !== w && !/^(be|do|have)$/.test(g)){ const f = wbFalschEd(g); dazu(f, WB_TIPP.unregel(f, w)); }
+    }
+    else if(WB_REGEL[w]) dazu(WB_REGEL[w], WB_TIPP.regel);
+    else if(/s$/.test(w) && WB_GRUND.has(w.slice(0, -1)) && w.length > 3) dazu(w.slice(0, -1), "he, she, it – das -s muss mit.");
+  });
+  (nachbarn || []).forEach(n=>{ if(kand.length < sollAnzahl) dazu(n, "Lies den Satz noch einmal – „" + n + "“ passt hier nicht."); });
+  /* Hoechstens EIN Fuellwort - sonst lernt man nur, "will" zu uebersehen. */
+  const fremd = shuffle(["will", "does", "has", "goes", "the", "to", "can"]);
+  if(kand.length < sollAnzahl) dazu(fremd.find(x => !vorhanden.has(x)) || "will", WB_TIPP.fremd);
+  if(kand.length < 2) dazu(fremd.find(x => !vorhanden.has(x) && !kand.some(c => c.t === x)) || "can", WB_TIPP.fremd);
+  return shuffle(kand).slice(0, sollAnzahl);
+}
+
+/* Baut den Laufzustand einer Aufgabe: was liegt bereit, was ist richtig. */
+function wbAufgabeVorbereiten(seite, eintrag){
+  const teil = seite.teile[eintrag.ti], a = teil.a[eintrag.ai];
+  const varianten = String(a.a || "").split("|");
+  let teile = [], loesung = [], ende = "", art = a.art || (String(a.f).indexOf("___") >= 0 ? "l" : "s");
+  if(teil.bank && art === "l") art = "b";
+  if(art === "o"){
+    loesung = varianten;
+    teile = Object.keys(a.teile).map(b => ({ t: b, text: a.teile[b] }));
+  } else if(art === "b" || art === "w"){
+    loesung = [varianten[0]];
+    const andere = shuffle(Array.from(new Set(teil.a.map(x => String(x.a || "").split("|")[0])))
+      .filter(x => x && wbNorm(x) !== wbNorm(varianten[0]))).slice(0, art === "w" ? 3 : 4);
+    teile = [{ t: varianten[0] }].concat(andere.map(x => ({ t: x, falsch: true,
+      tipp: "Lies den Satz noch einmal – „" + x + "“ passt hier nicht." })));
+  } else if(art === "v"){
+    loesung = wbWoerter(varianten[0]);
+    teile = wbWoerter(a.f).map(w => ({ t: w.replace(/[.,!?]+$/, "") }));
+  } else {
+    const o = wbOhneEnde(varianten[0]);
+    ende = o.ende;
+    loesung = o.kern.split(/\s+/);
+    const zahl = art === "l" ? (loesung.length > 2 ? 3 : 2) : (loesung.length > 8 ? 4 : 3);
+    const nachbarn = art === "l" ? shuffle(teil.a.map(x => String(x.a || "").split("|")[0]).filter(x => x && x.split(/\s+/).length === loesung.length && wbNorm(x) !== wbNorm(varianten[0]))) : [];
+    teile = loesung.map(w => ({ t: w })).concat(wbAblenker(loesung, zahl, loesung.length === 1 ? nachbarn : []).map(x => ({ t: x.t, falsch: true, tipp: x.tipp })));
+  }
+  teile = shuffle(teile).map((x, i) => Object.assign({ id: i }, x));
+  return { key: eintrag.key, ti: eintrag.ti, ai: eintrag.ai, nochmal: !!eintrag.nochmal, art, teile, loesung, ende,
+           varianten, gelegt: [], versuch: 0, status: "", meldung: "" };
+}
+function wbPruefen(auf){
+  const gelegt = auf.gelegt.map(id => auf.teile.find(t => t.id === id));
+  const woerter = gelegt.map(t => t.t);
+  const passt = (soll)=> soll.length === woerter.length && soll.every((w, i) => wbNorm(w) === wbNorm(woerter[i]));
+  if(auf.art === "o" || auf.art === "b" || auf.art === "w") return { ok: passt(auf.loesung), gelegt };
+  if(auf.art === "v") return { ok: passt(auf.loesung), gelegt };
+  const ok = auf.varianten.some(v => passt(wbOhneEnde(v).kern.split(/\s+/)));
+  return { ok, gelegt };
+}
+
+/* --- Klotzi spricht ------------------------------------------------- */
+const WB_KL_RICHTIG = ["Sauber gebaut!", "Block für Block – perfekt.", "Genau so!", "Das sitzt.",
+  "Stark, weiter so!", "Richtig! Das merkt sich dein Kopf.", "Treffer!"];
+const WB_KL_FAST = ["Fast! Lies den Tipp.", "Fehler sind Baumaterial. Nochmal!", "Ein Baustein passt noch nicht.",
+  "Knapp daneben – du schaffst das."];
+const WB_KL_LOESUNG = ["So geht’s. Die Aufgabe kommt am Ende nochmal.", "Merk dir die Lösung – gleich siehst du sie wieder."];
+const WB_KL_SERIE = { 4: "4 richtig in Folge! Du bist im Flow.", 8: "8 in Folge! Die Klassenarbeit kann kommen.",
+  12: "12 am Stück! Ich bin beeindruckt.", 20: "20 in Folge! Legendär." };
+function wbLondonHtml(nr){
+  const punkte = WB_LONDON_PUNKTE.map((p, i)=>`<span class="wb-punkt${i + 1 === nr ? " dran" : ""}" style="left:${p[0]}%;top:${p[1]}%">${i + 1}</span>`).join("");
+  return `<div class="wb-london"><img src="wb/london.webp" alt="London: Taxi am Fluss und Touristen vor einem Museum" width="1200" height="675" decoding="async">${punkte}</div>`;
+}
+function wbKlotziHtml(text, gross){
+  return `<div class="wb-kl${gross ? " gross" : ""}"><span class="wb-kl-figur" aria-hidden="true">${KLOTZI_SVG}</span>`
+    + `<p class="wb-kl-blase">${escapeHtml(text)}</p></div>`;
+}
+
+/* --- Uebersicht ----------------------------------------------------- */
+function renderWorkbook(){
+  if(!wbFreigeschaltet()){ state.screen = "start"; return render(); }
+  const g = wbGesamtStand(), weiter = wbNaechsteSeite();
+  const pct = g.gesamt ? Math.round(g.fertig / g.gesamt * 100) : 0;
+  const name = String(state.playerName || "").replace(/\d+$/, "") || "du";
+  const spruch = g.fertig === 0 ? "Hi " + name + "! Hier übst du für die Klassenarbeit. Fang einfach oben an – ich bin dabei."
+    : (g.fertig >= g.gesamt ? "Alles geschafft! Du bist bereit für die Klassenarbeit."
+    : "Schon " + g.fertig + " von " + g.gesamt + " Aufgaben gebaut. " + (pct >= 50 ? "Mehr als die Hälfte!" : "Weiter geht’s!"));
+  const zeile = (s)=>{
+    const st = wbSeitenStand(s), fertig = st.gesamt && st.fertig >= st.gesamt;
+    const nr = s.quelle.split("S. ")[1];
+    return `<button type="button" class="wb-seite${fertig ? " fertig" : ""}" data-wb-seite="${s.id}">
+        <span class="wb-seite-nr">S.&nbsp;${nr}</span>
+        <span class="wb-seite-text"><span class="wb-seite-t">${escapeHtml(s.titel)}</span>
+          <span class="wb-seite-u">${escapeHtml(WB_THEMA[s.id] || "")}</span></span>
+        <span class="wb-seite-stand">${st.gesamt ? (fertig
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only">fertig</span>'
+          : `<span class="wb-mini"><span style="width:${Math.round(st.fertig / st.gesamt * 100)}%"></span></span><span class="wb-zahl">${st.fertig}/${st.gesamt}</span>`)
+          : '<span class="wb-zahl">im Heft</span>'}</span>
+      </button>`;
+  };
+  const gruppe = (titel, praefix)=>`<h2 class="wb-gruppe">${titel}</h2>
+    <div class="wb-liste">${WB_DATEN.filter(s => s.quelle.indexOf(praefix) === 0).map(zeile).join("")}</div>`;
+  app.innerHTML = `
+    ${uebenKopfHtml("Workbook", "Klassenarbeit 2: Simple Past, going to, Schreiben, Mediation, Vokabeln")}
+    <div class="panel wb-start">
+      ${wbKlotziHtml(spruch, true)}
+      <div class="wb-gesamt" aria-label="${g.fertig} von ${g.gesamt} Aufgaben geschafft">
+        <div class="progress-outer"><div class="progress-inner" style="width:${pct}%"></div></div>
+        <span>${g.fertig} von ${g.gesamt} Aufgaben</span>
+      </div>
+      ${weiter ? `<button type="button" class="btn" id="wb-weiter">${wbSeitenStand(weiter).fertig ? "Weiter mit" : "Starten mit"} ${escapeHtml(weiter.quelle.replace("Fit für Tests · ", ""))}: ${escapeHtml(weiter.titel)}</button>` : ""}
+    </div>
+    ${gruppe("Buch", "Buch")}
+    ${gruppe("Fit für Tests", "Fit")}
+    <button type="button" class="btn neutral" id="back-btn">Zurück</button>
+  `;
+  document.getElementById('back-btn').addEventListener('click', ()=>{ state.screen = "start"; render(); });
+  /* Einmal pro Besuch laeuft Klotzi unten durch - wenn schon etwas
+     geschafft ist, mit einem Spruch zum Stand. */
+  if(g.fertig > 0 && !wbKlotziGelaufen){
+    wbKlotziGelaufen = true;
+    setTimeout(()=>{ if(state.screen === "workbook") bsKlotzi(pickRandom(["Ich hab mitgezählt: " + g.fertig + " Aufgaben!", "Noch " + (g.gesamt - g.fertig) + " – das packen wir.", "Jede Aufgabe ist ein Block mehr."]), true); }, 900);
+  }
+  const w = document.getElementById('wb-weiter');
+  if(w) w.addEventListener('click', ()=>wbSeiteStarten(weiter.id));
+  document.querySelectorAll('[data-wb-seite]').forEach(b => b.addEventListener('click', ()=>wbSeiteStarten(b.dataset.wbSeite)));
+}
+
+let wbKlotziGelaufen = false;
+function wbSeiteStarten(id, nurFehler){
+  const seite = wbSeite(id);
+  if(!seite) return;
+  const e = wbStand().erledigt, alle = wbAufgaben(seite);
+  let liste = nurFehler ? alle.filter(x => e[x.key] === 2) : alle.filter(x => !e[x.key]);
+  if(!liste.length) liste = alle;
+  wbStand().zuletzt = id;
+  state.wbLauf = { seite: id, liste, pos: 0, serie: 0, ersteRichtig: 0, nochmal: [], muenzen: 0,
+                   merkeGesehen: {}, fertig: false, aufgabe: null };
+  state.screen = "wbaufgabe";
+  render();
+}
+
+/* --- Aufgabe -------------------------------------------------------- */
+function renderWbAufgabe(){
+  const lauf = state.wbLauf, seite = lauf && wbSeite(lauf.seite);
+  if(!seite || !wbFreigeschaltet()){ state.screen = "workbook"; return render(); }
+  if(lauf.fertig || !lauf.liste.length) return wbSeiteFertig(seite);
+  const eintrag = lauf.liste[lauf.pos];
+  if(!lauf.aufgabe || lauf.aufgabe.key !== eintrag.key) lauf.aufgabe = wbAufgabeVorbereiten(seite, eintrag);
+  const auf = lauf.aufgabe, teil = seite.teile[auf.ti], a = teil.a[auf.ai];
+  const neuerTeil = !lauf.merkeGesehen[auf.ti];
+  const pct = Math.round(lauf.pos / lauf.liste.length * 100);
+  const geloest = auf.status === "richtig" || auf.status === "loesung";
+  const kachel = (t, wo)=>{
+    const cls = ["wb-stein"];
+    if(auf.art === "o") cls.push("lang");
+    if(auf.markiert && auf.markiert.indexOf(t.id) >= 0) cls.push("daneben");
+    if(geloest && wo === "zeile") cls.push(auf.status === "richtig" ? "gut" : "neutral");
+    const inhalt = auf.art === "o" ? `<b>${t.t}</b> ${escapeHtml(t.text)}` : escapeHtml(t.t);
+    return `<button type="button" class="${cls.join(" ")}" data-wb-stein="${t.id}" data-wo="${wo}"${geloest ? " disabled" : ""}>${inhalt}</button>`;
+  };
+  const gelegt = auf.gelegt.map(id => auf.teile.find(t => t.id === id));
+  const frei = auf.teile.filter(t => auf.gelegt.indexOf(t.id) < 0);
+  const leer = `<span class="wb-leer">${auf.art === "o" ? "Tippe den ersten Abschnitt an" : "Tippe die Bausteine an"}</span>`;
+  const zeileInhalt = gelegt.length ? gelegt.map(t => kachel(t, "zeile")).join("") : leer;
+  let frage;
+  if(auf.art === "l" || auf.art === "b"){
+    const [vor, nach] = String(a.f).split("___");
+    /* Das Satzzeichen direkt hinter der Luecke bleibt bei ihr - sonst
+       steht ein einsames "?" in der naechsten Zeile. */
+    const m = String(nach || "").match(/^(\S*)([\s\S]*)$/);
+    frage = `<p class="wb-satz">${escapeHtml(vor)}<span class="wb-nowrap"><span class="wb-zeile luecke${gelegt.length ? " voll" : ""}" id="wb-zeile">${zeileInhalt}</span>${escapeHtml(m[1])}</span>${escapeHtml(m[2])}</p>`;
+  } else {
+    const kopf = auf.art === "v" ? `<p class="wb-auftrag">Welche Verben stehen in diesem Satz? Tippe sie der Reihe nach an.</p><p class="wb-cue">${escapeHtml(a.f)}</p>`
+      : auf.art === "w" ? `<p class="wb-cue">${escapeHtml(a.f)}</p>`
+      : auf.art === "o" ? `<p class="wb-auftrag">${escapeHtml(a.f)}</p>`
+      : `${a.n ? `<p class="wb-auftrag">Satz ${a.n.split("/")[0]} von ${a.n.split("/")[1]}</p>` : ""}<p class="wb-cue">${escapeHtml(a.f)}</p>`;
+    frage = `${kopf}<div class="wb-zeile${auf.art === "o" ? " liste" : ""}" id="wb-zeile">${zeileInhalt}${gelegt.length && auf.ende ? `<span class="wb-ende">${escapeHtml(auf.ende)}</span>` : ""}</div>`;
+  }
+  const kontext = a.ctx || "";
+  const hoeren = lauf.pos === 0 && seite.teile.some(t => t.hoeren)
+    ? `<p class="wb-heft">Die Hörübung dieser Seite machst du im Heft mit dem Track.</p>` : "";
+  let rueck = "";
+  if(auf.status === "richtig") rueck = wbKlotziHtml(auf.meldung, auf.feier);
+  else if(auf.status === "fast") rueck = `${wbKlotziHtml(auf.kl)}<p class="wb-tipp">${escapeHtml(auf.meldung)}</p>`;
+  else if(auf.status === "loesung") rueck = `${wbKlotziHtml(auf.kl)}<p class="wb-tipp"><span>Lösung:</span> ${escapeHtml(auf.art === "o" ? auf.loesung.join(" – ") : auf.varianten[0])}</p>${auf.meldung ? `<p class="wb-tipp leise">${escapeHtml(auf.meldung)}</p>` : ""}`;
+
+  app.innerHTML = `
+    <div class="wb-oben">
+      <button type="button" class="wb-zurueck" id="wb-zurueck" aria-label="Zurück zum Workbook">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Workbook</button>
+      <span class="wb-oben-t">${escapeHtml(seite.quelle.replace("Fit für Tests · ", "Fit für Tests "))}</span>
+      ${muenzBadge(lauf.muenzen)}
+    </div>
+    <div class="progress-outer wb-fortschritt" aria-label="Aufgabe ${lauf.pos + 1} von ${lauf.liste.length}"><div class="progress-inner" style="width:${pct}%"></div></div>
+    <section class="panel wb-karte">
+      <h2 class="wb-teil">${escapeHtml(teil.t)}</h2>
+      ${neuerTeil && teil.m ? `<div class="wb-merke"><span class="wb-merke-figur" aria-hidden="true">${KLOTZI_SVG}</span><p><b>Merk dir:</b> ${escapeHtml(teil.m)}</p></div>` : ""}
+      ${teil.h && (neuerTeil || auf.art === "b") ? `<p class="wb-hinweis">${escapeHtml(teil.h)}</p>` : ""}
+      ${kontext ? `<p class="wb-kontext">${escapeHtml(kontext)}</p>` : ""}
+      ${a.bild ? `<img class="wb-bild" src="${a.bild}.webp" alt="Bild zur Aufgabe" width="640" height="520" decoding="async">` : ""}
+      ${teil.london ? wbLondonHtml(a.nr) : ""}
+      ${teil.aushang ? `<details class="wb-aushang"${neuerTeil ? " open" : ""}><summary>Aushang „Neue AGs“</summary>${WB_AUSHANG}</details>` : ""}
+      ${hoeren}
+      ${frage}
+      <div class="wb-vorrat${auf.art === "o" ? " liste" : ""}" aria-label="Bausteine">${geloest ? "" : frei.map(t => kachel(t, "vorrat")).join("")}</div>
+      <div class="wb-rueck" role="status" aria-live="polite">${rueck}</div>
+    </section>
+    <div class="wb-knoepfe">
+      ${geloest
+        ? `<button type="button" class="btn" id="wb-naechste">${lauf.pos + 1 < lauf.liste.length ? "Weiter" : "Seite abschließen"}</button>`
+        : `<button type="button" class="btn neutral" id="wb-leeren"${auf.gelegt.length ? "" : " disabled"}>Leeren</button>
+           <button type="button" class="btn" id="wb-pruefen"${auf.gelegt.length ? "" : " disabled"}>Prüfen</button>`}
+    </div>
+  `;
+  lauf.merkeGesehen[auf.ti] = true;
+  document.getElementById('wb-zurueck').addEventListener('click', ()=>{ state.screen = "workbook"; render(); });
+  document.querySelectorAll('[data-wb-stein]').forEach(b => b.addEventListener('click', ()=>{
+    const id = Number(b.dataset.wbStein);
+    if(b.dataset.wo === "zeile") auf.gelegt = auf.gelegt.filter(x => x !== id);
+    else auf.gelegt.push(id);
+    if(auf.markiert) auf.markiert = auf.markiert.filter(x => auf.gelegt.indexOf(x) >= 0);
+    if(auf.status === "fast"){ auf.status = ""; }
+    renderWbAufgabe();
+    const zeile = document.getElementById('wb-zeile');
+    if(zeile && b.dataset.wo !== "zeile") zeile.classList.add('wb-tick');
+  }));
+  const leeren = document.getElementById('wb-leeren');
+  if(leeren) leeren.addEventListener('click', ()=>{ auf.gelegt = []; auf.markiert = []; auf.status = ""; renderWbAufgabe(); });
+  const pruefen = document.getElementById('wb-pruefen');
+  if(pruefen) pruefen.addEventListener('click', ()=>wbAntwortPruefen());
+  const naechste = document.getElementById('wb-naechste');
+  if(naechste){
+    naechste.addEventListener('click', ()=>{
+      lauf.pos += 1; lauf.aufgabe = null;
+      if(lauf.pos >= lauf.liste.length) lauf.fertig = true;
+      renderWbAufgabe();
+      try{ app.scrollTop = 0; }catch(e){}
+    });
+    naechste.focus({ preventScroll: true });
+  }
+}
+
+function wbAntwortPruefen(){
+  const lauf = state.wbLauf, auf = lauf.aufgabe;
+  const { ok, gelegt } = wbPruefen(auf);
+  auf.versuch += 1;
+  const stand = wbStand().erledigt;
+  if(ok){
+    auf.status = "richtig";
+    auf.meldung = pickRandom(WB_KL_RICHTIG);
+    if(!stand[auf.key]){ lauf.muenzen += 2; state.coins = (state.coins || 0) + 2; }
+    const erst = auf.versuch === 1 && !auf.nochmal;
+    if(erst) lauf.ersteRichtig += 1;
+    if(!stand[auf.key] || (erst && stand[auf.key] > 1)) stand[auf.key] = erst ? 1 : 2;
+    lauf.serie += 1;
+    /* Serien feiert Klotzi direkt unter der Antwort - gross und mit
+       Huepfer. Ein Laeufer quer ueber den Bildschirm wuerde hier die
+       Kopfleiste verdecken. */
+    if(WB_KL_SERIE[lauf.serie]){ auf.meldung = WB_KL_SERIE[lauf.serie]; auf.feier = true; }
+    wbSpeichern();
+    renderWbAufgabe();
+    try{
+      const r = document.getElementById('wb-zeile').getBoundingClientRect();
+      bsKruemel(r.left + r.width / 2, r.top + r.height / 2, 12);
+    }catch(e){}
+    if(auf.feier){ try{ bsKonfetti(); }catch(e){} }
+    return;
+  }
+  lauf.serie = 0;
+  /* Was genau ist falsch? Ein typischer Fehlerbaustein hat Vorrang -
+     sein Tipp erklaert die Regel. Sonst: ab wo stimmt die Reihenfolge
+     nicht, oder fehlt noch etwas. */
+  const falsch = gelegt.find(t => t.falsch);
+  const soll = auf.loesung;
+  let ab = gelegt.findIndex((t, i) => !soll[i] || wbNorm(soll[i]) !== wbNorm(t.t));
+  let meldung;
+  if(falsch) meldung = falsch.tipp || WB_TIPP.fremd;
+  else if(ab < 0 && gelegt.length < soll.length) meldung = "Bis hierher stimmt’s – es fehlen noch Bausteine.";
+  else if(auf.art === "v") meldung = "Such die Wörter, die eine Handlung zeigen – in der Vergangenheitsform.";
+  else meldung = "Die Bausteine stimmen, aber die Reihenfolge noch nicht. Ab dem markierten Baustein passt es nicht.";
+  auf.markiert = falsch ? gelegt.filter(t => t.falsch).map(t => t.id) : (ab >= 0 ? gelegt.slice(ab).map(t => t.id) : []);
+  if(auf.versuch >= 2){
+    auf.status = "loesung";
+    auf.kl = pickRandom(WB_KL_LOESUNG);
+    auf.meldung = falsch ? meldung : "";
+    if(!stand[auf.key] && !auf.nochmal){
+      /* Einmal am Ende der Seite wiederholen - frisch gemischt. */
+      lauf.liste.push({ key: auf.key, ti: auf.ti, ai: auf.ai, nochmal: true });
+    }
+  } else {
+    auf.status = "fast";
+    auf.kl = pickRandom(WB_KL_FAST);
+    auf.meldung = meldung;
+  }
+  renderWbAufgabe();
+}
+
+function wbSeiteFertig(seite){
+  const lauf = state.wbLauf;
+  const st = wbSeitenStand(seite), naechste = wbNaechsteSeite();
+  const gezaehlt = lauf.liste.filter(x => !x.nochmal).length;
+  const fehler = Object.keys(wbStand().erledigt).filter(k => k.indexOf(seite.id + ".") === 0 && wbStand().erledigt[k] === 2).length;
+  const nurHeft = !lauf.liste.length;
+  app.innerHTML = `
+    ${uebenKopfHtml("Workbook", seite.quelle + " · " + seite.titel)}
+    <section class="panel wb-ende-karte">
+      ${wbKlotziHtml(nurHeft ? "Diese Seite ist eine Hörübung. Nimm dein Heft und den Track. Lies schon mal den Aushang unten – den brauchst du auf Seite 23."
+        : (lauf.ersteRichtig === gezaehlt ? "Alles beim ersten Versuch! Das ist Klassenarbeits-Niveau." : "Seite geschafft! Jeder Fehler hat dich schlauer gemacht."), true)}
+      ${nurHeft ? `<details class="wb-aushang" open><summary>Aushang „Neue AGs“</summary>${WB_AUSHANG}</details>` : `<div class="wb-zahlen">
+        <div><b>${lauf.ersteRichtig}</b><span>beim ersten Versuch</span></div>
+        <div><b>${st.fertig}/${st.gesamt}</b><span>auf dieser Seite</span></div>
+        <div><b>+${lauf.muenzen}</b><span>Münzen</span></div>
+      </div>`}
+    </section>
+    <div class="wb-knoepfe senkrecht">
+      ${naechste && naechste.id !== seite.id ? `<button type="button" class="btn" id="wb-naechste-seite">Weiter mit ${escapeHtml(naechste.titel)}</button>` : ""}
+      ${fehler && !nurHeft ? `<button type="button" class="btn neutral" id="wb-fehler">Schwierige Aufgaben nochmal (${fehler})</button>` : ""}
+      <button type="button" class="btn neutral" id="wb-uebersicht">Zur Übersicht</button>
+    </div>
+  `;
+  const zu = (id, f)=>{ const b = document.getElementById(id); if(b) b.addEventListener('click', f); };
+  zu('wb-naechste-seite', ()=>wbSeiteStarten(naechste.id));
+  zu('wb-fehler', ()=>wbSeiteStarten(seite.id, true));
+  zu('wb-uebersicht', ()=>{ state.screen = "workbook"; render(); });
+  if(!nurHeft && !lauf.gefeiert){
+    lauf.gefeiert = true;
+    setTimeout(()=>{ try{ bsKonfetti(); }catch(e){} }, 300);
   }
 }
 
