@@ -5170,7 +5170,7 @@ body .wb-zahlen span{ font-size:12px; color:var(--tinte-hell); line-height:1.3; 
    VOKABEL-DATEN  (Vokabeln 7 Juli)
 --------------------------------------------------- */
 const CATEGORY_NAME = "Beispiel Vokabeln";
-const APP_VERSION = "97.1 – Workbook mit Bildern";
+const APP_VERSION = "97.2 – Workbook für Noki";
 
 /* Die Pakete, in denen die Woerter stecken. Reihenfolge hier =
    Reihenfolge auf dem Bildschirm. "klasse" ist vorbereitet: Sobald
@@ -17951,8 +17951,13 @@ const WB_AUSHANG = `
     clubs.h = "Abigail versteht den deutschen Aushang nicht. Erkläre ihr auf Englisch, was drinsteht."; }
 })();
 
+/* v97.2 - Nicht mehr nur der exakte Name "Noki112": Im Profil steht
+   er je nach Geraet auch als "Nokie112", mit Leerzeichen oder anders
+   geschrieben - und dann fehlte die Kachel. Jetzt zaehlt jeder
+   Spieler- oder Spitzname, der mit "noki" anfaengt. */
 function wbFreigeschaltet(){
-  return String(state.playerName || "").trim().toLowerCase() === "noki112";
+  const n = x => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return [state.playerName, state.spitzname].some(x => n(x).indexOf("noki") === 0);
 }
 function wbStand(){
   if(!state.workbook || typeof state.workbook !== "object") state.workbook = {};
