@@ -4397,6 +4397,15 @@ body #wd-viele{ width:100%; font-family:var(--font); font-size:16px; padding:12p
 
 body .wd-ziel input, body #wd-en, body #wd-de{ font-size:17px; padding:12px; }
 
+.kauf-box{ text-align:center; }
+.kauf-ic{ display:block; font-size:48px; line-height:1.2; }
+.kauf-ic.gross{ font-size:72px; }
+body .kauf-box h3{ font-size:20px; line-height:1.3; margin:8px 0 6px; text-transform:none; text-wrap:balance; }
+body .kauf-box p{ font-size:16px; line-height:1.5; margin:0 0 16px; }
+body .kauf-box .btn + .btn{ margin-top:8px; }
+body .li-unklar{ background:#fbefd0; border-color:#e5cf95; }
+.li-unklar ul{ margin:0 0 12px; padding-left:20px; font-size:15px; line-height:1.5; overflow-wrap:anywhere; }
+
 body .panel.li-info{ background:#e8f4df; border-color:#b9dcaa; box-shadow:0 3px 0 #b9dcaa; }
 body .pk-treffer{ background:var(--hafer); border:1.5px solid var(--birke-rand); }
 body .pk-wort{ background:var(--birke); border:1.5px solid var(--birke-rand); color:var(--tinte); }
@@ -5170,7 +5179,7 @@ body .wb-zahlen span{ font-size:12px; color:var(--tinte-hell); line-height:1.3; 
    VOKABEL-DATEN  (Vokabeln 7 Juli)
 --------------------------------------------------- */
 const CATEGORY_NAME = "Beispiel Vokabeln";
-const APP_VERSION = "97.3 – Wörter auf allen Geräten";
+const APP_VERSION = "97.4 – Neue Wörter zuerst";
 
 /* Die Pakete, in denen die Woerter stecken. Reihenfolge hier =
    Reihenfolge auf dem Bildschirm. "klasse" ist vorbereitet: Sobald
@@ -6650,6 +6659,39 @@ function terminPlanOffenHeute(){
   return false;
 }
 
+/* v97.4 - Frisch eingetragene Woerter. Eltern tragen den Vokabeltest ein,
+   das Kind tippt auf "Heute üben" - und bekam bisher alles ausser diesen
+   Woertern, denn gezaehlt wurde nur, was schon einmal geuebt war.
+
+   Es zaehlen die zuletzt bearbeiteten Listen der letzten Wochen, in denen
+   noch etwas Ungeuebtes steht. Listen, die ein laufender Plan schon verteilt,
+   bleiben draussen: Der Plan gibt dort das Tempo vor. */
+const NEUE_LISTE_TAGE  = 21;
+const NEUE_LISTE_RUNDE = 15;
+const NEUE_LISTEN_MAX  = 2;      // der dritte Platz bleibt fuer Faelliges
+const FAELLIG_RUNDE    = 25;
+
+function neueListenHeute(){
+  const raus = [];
+  const imPlan = {};
+  plaeneLaufend().forEach(p=>{
+    if(lingoraMitTermin(p.art) && !terminNochAktuell(p)) return;
+    ((p.wahl && p.wahl.vokabeln) || []).forEach(k => { imPlan[k] = true; });
+  });
+  const ab = Date.now() - NEUE_LISTE_TAGE * 86400000;
+  for(const l of listenNachZeit()){
+    if((l.zuletzt || 0) < ab || raus.length >= NEUE_LISTEN_MAX) break;
+    const quelle = LISTEN_ZEICHEN + l.name;
+    if(imPlan[quelle]) continue;
+    const neu = woerterVonQuelle(quelle).filter(w => !wortStand(w));
+    if(neu.length) raus.push({ name: l.name, quelle: quelle, woerter: neu });
+  }
+  return raus;
+}
+
+/* Rund zweieinhalb Woerter je Minute - 25 dauern etwa 10 Minuten. */
+function rundenMinuten(anzahl){ return Math.max(3, Math.round(anzahl * 0.4)); }
+
 function heuteDran(){
   const liste = [];
   const drin = new Set();
@@ -6708,11 +6750,44 @@ function heuteDran(){
     return gesetzt;
   };
 
-  planSchritteRein(plaeneLaufend().filter(p => lingoraMitTermin(p.art)), HEUTE_ZIEL);
-  if(liste.length) return liste;          // ein Termin laeuft: nur er
+  /* v97.4 - Ganz vorn: was gerade neu eingetragen wurde. */
+  neueListenHeute().forEach(frisch=>{
+    const runde = frisch.woerter.slice(0, NEUE_LISTE_RUNDE);
+    rein({
+      quelle: "vokabel", listenQuelle: frisch.quelle, woerter: runde,
+      titel: frisch.name,
+      unter: runde.length < frisch.woerter.length
+        ? runde.length + " von " + frisch.woerter.length + " neuen Wörtern"
+        : runde.length + (runde.length === 1 ? " neues Wort" : " neue Wörter"),
+      icon: "✨", dauer: rundenMinuten(runde.length)
+    }, "neu:" + frisch.quelle);
+  });
+
+  if(planSchritteRein(plaeneLaufend().filter(p => lingoraMitTermin(p.art)), HEUTE_ZIEL)){
+    return liste;                         // ein Termin laeuft: nur er (und neue Woerter)
+  }
   planSchritteRein(plaeneLaufend().filter(p => !lingoraMitTermin(p.art)), 1);
 
-  // 2) Faellige Grammatik
+  /* 2) Faellige Vokabeln. Seit 97.4 VOR der Grammatik: Drei faellige
+     Grammatikthemen fuellten sonst alle Plaetze, und die wartenden
+     Woerter standen nirgends. Gestartet werden genau die Woerter, die
+     hier gezaehlt sind - nicht irgendwelche aus der letzten Auswahl. */
+  const bekannt = wiederholbareWoerter();
+  const faellig = bekannt.length
+    ? shuffle(faelligeWoerter(bekannt)).sort((a, b) => lernRang(a) - lernRang(b)) : [];
+  if(faellig.length){
+    const runde = faellig.slice(0, FAELLIG_RUNDE);
+    rein({
+      quelle: "vokabel", woerter: runde,
+      titel: "Fällige Wörter",
+      unter: runde.length < faellig.length
+        ? runde.length + " von " + faellig.length + " Wörtern, die auf dich warten"
+        : faellig.length + (faellig.length === 1 ? " Wort wartet" : " Wörter warten") + " auf dich",
+      icon: "🔁", dauer: rundenMinuten(runde.length)
+    }, "vokabel");
+  }
+
+  // 3) Faellige Grammatik
   for(const t of gramFaelligeThemen()){
     if(liste.length >= HEUTE_ZIEL) break;
     const info = grammarSkillInfo(t);
@@ -6727,32 +6802,18 @@ function heuteDran(){
     }, "gram:" + t.id);
   }
 
-  // 3) Vokabeln - aber nur, wenn heute wirklich etwas ansteht.
-  //
-  //    Vorher stand diese Zeile immer da, ohne jede Pruefung. Wer sie
-  //    abgearbeitet hatte, fand sie danach unveraendert wieder - genau
-  //    der Eindruck, immer dasselbe zu machen.
-  if(liste.length < HEUTE_ZIEL){
-    const bekannt = wiederholbareWoerter();
-    const faellig = bekannt.length ? faelligeWoerter(bekannt) : [];
-    if(faellig.length){
-      rein({
-        quelle: "vokabel",
-        titel: "Fällige Wörter",
-        unter: faellig.length + (faellig.length === 1 ? " Wort wartet" : " Wörter warten") + " auf dich",
-        icon: "🔁", dauer: 10   /* v95.7: 25 Wörter dauern eher 10 Minuten */
-      }, "vokabel");
-    } else if(bekannt.length && !heuteSchonVokabeln()){
-      rein({
-        quelle: "vokabel",
-        titel: "Vokabeln auffrischen",
-        unter: "Ein paar Wörter, die du schon mal hattest",
-        icon: "🔁", dauer: 10   /* v95.7: 25 Wörter dauern eher 10 Minuten */
-      }, "vokabel");
-    }
+  // 4) Nichts faellig und heute noch keine Vokabeln? Dann ein paar bekannte.
+  if(liste.length < HEUTE_ZIEL && bekannt.length && !faellig.length && !heuteSchonVokabeln()){
+    const runde = shuffle(bekannt).slice(0, 15);
+    rein({
+      quelle: "vokabel", woerter: runde,
+      titel: "Vokabeln auffrischen",
+      unter: "Ein paar Wörter, die du schon mal hattest",
+      icon: "🔁", dauer: rundenMinuten(runde.length)
+    }, "vokabel");
   }
 
-  /* 4) Notnagel - es darf nie leer sein.
+  /* 5) Notnagel - es darf nie leer sein.
 
      ZUERST die heutigen Planschritte zum Wiederholen. Wer seinen Plan
      durchhat und sonst nichts faellig, bekommt lieber dasselbe noch
@@ -6838,6 +6899,11 @@ function heuteStarten(eintrag){
   }
   state.mainMode = "vocab";
   state.mode = "wiederholen";
+  if(eintrag.listenQuelle){
+    state.category = eintrag.listenQuelle;   // "nochmal" bleibt in dieser Liste
+    state.mode = "faellig";
+  }
+  state.rundenWoerter = eintrag.woerter || null;
   startGame();
 }
 
@@ -11224,7 +11290,7 @@ function wegNach(art, id, seit){
 function abgleichBasisSetzen(){
   const l = {};
   (state.listen || []).forEach(x=>{
-    if(x && x.name) l[x.name] = { w: (x.woerter || []).slice(), a: x.archiv ? 1 : 0 };
+    if(x && x.name) l[x.name] = { w: (x.woerter || []).slice(), a: x.archiv ? 1 : 0, u: (x.unklar || []).join("\n") };
   });
   state.abgleichBasis = {
     von: state.datenVon || null,
@@ -11275,7 +11341,8 @@ function abgleichStempeln(){
       dazu.forEach(k => { x.ae[k] = jetzt; });
       fort.forEach(k => { x.ae[k] = -jetzt; });
     }
-    if(dazu.length || fort.length || !!alt.a !== !!x.archiv) x.stand = jetzt;
+    if(dazu.length || fort.length || !!alt.a !== !!x.archiv
+       || (alt.u || "") !== (x.unklar || []).join("\n")) x.stand = jetzt;
   });
   Object.keys(b.l).forEach(n => { if(!listenDa[n]) wegMerken("liste", n); });
   abgleichBasisSetzen();
@@ -12210,6 +12277,12 @@ function buildQueue(){
   // Pakete, eigene Listen und "Alle" laufen durch dieselbe Tuer.
   let pool = woerterFuerAuswahl();
 
+  /* v97.4 - "Heute üben" bringt seine Woerter mit. Wird beim Bauen
+     verbraucht, damit keine spaetere Runde sie noch einmal erbt. */
+  const fest = Array.isArray(state.rundenWoerter) && state.rundenWoerter.length ? state.rundenWoerter : null;
+  state.rundenWoerter = null;
+  if(fest) pool = fest;
+
   // Der Modus "faellig" uebt gezielt nur das, was heute dran ist.
   if(state.mode === "faellig"){
     const dran = faelligeWoerter(pool);
@@ -12230,7 +12303,7 @@ function buildQueue(){
   // schon einmal geuebt hat. Absichtlich NICHT nur das Faellige: Auch was
   // sitzt, soll ab und zu wiederkommen - sonst faellt es still hinten
   // runter. Hat das Kind noch nie geuebt, bleibt der volle Vorrat.
-  if(state.mode === "wiederholen"){
+  if(state.mode === "wiederholen" && !fest){
     const stand = state.wortStand || {};
     const bekannt = pool.filter(w => stand[wortSchluessel(w)]);
     if(bekannt.length) pool = shuffle(bekannt).slice(0, 15);
@@ -14086,6 +14159,7 @@ function redeemInventoryItem(id){
   syncCoinsAndInventoryDelta(0, id, -1);
   syncNewRedeemEntry(entry);
   render();
+  return entry;
 }
 
 function shortEntryId(id){
@@ -14237,11 +14311,14 @@ function showSetParentPinModal(onDone){
       <input type="password" id="new-parent-pin" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="4-stelliger Eltern-PIN" autocomplete="new-password">
       <input type="password" id="new-parent-pin2" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="PIN wiederholen" autocomplete="new-password" style="margin-top:8px;">
       <button class="btn" id="save-parent-pin-btn" style="margin-top:12px;">💾 SPEICHERN</button>
+      <button type="button" class="btn neutral" id="parent-pin-spaeter" style="margin-top:8px;">Später</button>
       <p id="parent-pin-status" class="muted center-text" style="margin-top:8px;"></p>
     </div>
   `;
   document.body.appendChild(overlay);
   const close = ()=>{ if(overlay.parentNode){ overlay.parentNode.removeChild(overlay); } };
+  overlay.querySelector('#parent-pin-spaeter').addEventListener('click', close);
+  overlay.addEventListener('keydown', (e)=>{ if(e.key === "Escape") close(); });
   overlay.querySelector('#save-parent-pin-btn').addEventListener('click', async ()=>{
     const pin = overlay.querySelector('#new-parent-pin').value.trim();
     const pin2 = overlay.querySelector('#new-parent-pin2').value.trim();
@@ -16489,6 +16566,13 @@ function pickQuestionType(){
     const w = state.queue && state.queue[state.currentIndex];
     const box = (wortStand(w) || {}).b || 1;
     return box >= 3 ? "type" : "mc";
+  }
+  /* v97.4 - Auch beim Auffrischen und in der Tagesrunde: Wer ein Wort
+     noch nie richtig hatte, waehlt erst aus. Box 2 gemischt, ab Box 3 tippen. */
+  if(state.mode==="wiederholen"){
+    const box = (wortStand(state.queue && state.queue[state.currentIndex]) || {}).b || 1;
+    if(box >= 3) return "type";
+    if(box < 2) return "mc";
   }
   return Math.random() < 0.5 ? "mc" : "type";
 }
@@ -21493,6 +21577,62 @@ function renderInfo(){
 
 /* Der frühere 16x16-Malkasten ist der Skin-Werkstatt gewichen. */
 
+/* v97.4 - Ein Tipp auf KAUFEN zog die Muenzen sofort ab: keine Frage,
+   keine Feier, und die Belohnung lag zwei Bildschirme tiefer. Dabei ist
+   das der Moment, fuer den das Kind geuebt hat. */
+function kaufFenster(html){
+  const vorher = document.activeElement;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `<div class="panel modal-box kauf-box">${html}</div>`;
+  document.body.appendChild(overlay);
+  const zu = ()=>{
+    if(overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    if(vorher && vorher.isConnected) vorher.focus({ preventScroll:true });
+  };
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) zu(); });
+  overlay.addEventListener('keydown', (e)=>{ if(e.key === "Escape") zu(); });
+  return { el: overlay, zu: zu };
+}
+
+function muenzenText(n){ return n + (n === 1 ? " Münze" : " Münzen"); }
+
+function kaufFragen(item){
+  const f = kaufFenster(`
+      <span class="kauf-ic" aria-hidden="true">${item.icon}</span>
+      <h3>${escapeHtml(item.name)} für ${muenzenText(item.price)}?</h3>
+      <p>Danach hast du noch <strong>${muenzenText(state.coins - item.price)}</strong>.</p>
+      <button type="button" class="btn" id="kauf-ja">Ja, eintauschen</button>
+      <button type="button" class="btn neutral" id="kauf-nein">Lieber weitersparen</button>`);
+  f.el.querySelector('#kauf-nein').addEventListener('click', f.zu);
+  f.el.querySelector('#kauf-ja').addEventListener('click', ()=>{
+    f.zu();
+    if(state.coins < item.price) return;      // inzwischen anderswo ausgegeben
+    state.coins -= item.price;
+    state.inventory[item.id] = (state.inventory[item.id]||0) + 1;
+    saveProgress();
+    syncCoinsAndInventoryDelta(-item.price, item.id, 1);
+    render();
+    kaufFeiern(item);
+  });
+}
+
+function kaufFeiern(item){
+  const f = kaufFenster(`
+      <span class="kauf-ic gross" aria-hidden="true">${item.icon}</span>
+      <h3>Geschafft! Das hast du dir erarbeitet.</h3>
+      <p><strong>${escapeHtml(item.name)}</strong> gehört jetzt dir. Einlösen kannst du es sofort oder später unter „Dein Inventar“.</p>
+      <button type="button" class="btn" id="kauf-einloesen">Jetzt einlösen</button>
+      <button type="button" class="btn neutral" id="kauf-spaeter">Später</button>`);
+  bsKonfetti();
+  f.el.querySelector('#kauf-spaeter').addEventListener('click', f.zu);
+  f.el.querySelector('#kauf-einloesen').addEventListener('click', ()=>{
+    f.zu();
+    const eintrag = redeemInventoryItem(item.id);
+    if(eintrag) oeffneBestaetigung(eintrag.id);
+  });
+}
+
 function renderShop(){
   app.innerHTML = `
     ${renderHeader("Tausche Münzen gegen Items")}
@@ -21551,11 +21691,7 @@ function renderShop(){
       const id = btn.dataset.item;
       const item = shopItemById(id);
       if(!item || state.coins < item.price) return;
-      state.coins -= item.price;
-      state.inventory[id] = (state.inventory[id]||0) + 1;
-      saveProgress();
-      syncCoinsAndInventoryDelta(-item.price, id, 1);
-      render();
+      kaufFragen(item);
     });
   });
   document.getElementById('back-btn').addEventListener('click', ()=>{
@@ -24429,7 +24565,14 @@ function renderListe(){
     <div class="panel li-info" role="status">
       <p class="ml-titel">✓ Gespeichert in „${escapeHtml(name)}“</p>
       <p class="muted" style="margin:0;">${state.listeInfo.geprueft} ${state.listeInfo.geprueft === 1 ? "Zeile" : "Zeilen"} geprüft:
-        <strong>${state.listeInfo.neu}</strong> neu in dieser Liste${state.listeInfo.drin ? `, <strong>${state.listeInfo.drin}</strong> waren schon drin` : ""}${state.listeInfo.unklar ? `, <strong>${state.listeInfo.unklar}</strong> unklar und nicht übernommen` : ""}.</p>
+        <strong>${state.listeInfo.neu}</strong> neu in dieser Liste${state.listeInfo.drin ? `, <strong>${state.listeInfo.drin}</strong> waren schon drin` : ""}${state.listeInfo.unklar ? `, <strong>${state.listeInfo.unklar}</strong> noch zu klären` : ""}.</p>
+    </div>` : ""}
+
+    ${!eigene && (l.unklar || []).length ? `
+    <div class="panel li-unklar">
+      <p class="ml-titel">${l.unklar.length === 1 ? "1 Zeile ist noch unklar" : l.unklar.length + " Zeilen sind noch unklar"}</p>
+      <ul>${l.unklar.slice(0, 5).map(t => `<li>${escapeHtml(t)}</li>`).join("")}${l.unklar.length > 5 ? `<li>und ${l.unklar.length - 5} weitere</li>` : ""}</ul>
+      <button type="button" class="btn secondary" id="li-klaeren">Jetzt klären</button>
     </div>` : ""}
 
     <div class="panel">
@@ -24511,6 +24654,7 @@ function renderListe(){
 
   const anLi = (id, was)=>{ const el = document.getElementById(id); if(el) el.addEventListener('click', was); };
 
+  anLi('li-klaeren', ()=>{ unklareKlaeren(name); });
   anLi('li-jetzt', ()=>{ state.listeInfo = null; listeJetztUeben(state.listeOffen); });
   anLi('li-mehr-dazu', ()=>{
     state.listeInfo = null;
@@ -24713,8 +24857,37 @@ function vorschauStatus(z, liste){
   if(wortBekannt(k)) return "sammlung";
   return "neu";
 }
+/* v97.4 - Unklare Zeilen bleiben bei der Liste liegen, bis sie geklaert
+   sind. Vorher verwarf "Speichern" sie, und es stand nur noch da, WIE
+   VIELE es waren. Sie haengen am Listenobjekt und wandern damit auch
+   auf die anderen Geraete. */
+function zeileAlsText(z){
+  const de = String(z.de || "").trim(), en = String(z.en || "").trim();
+  return (de ? de + " = " + en : en).trim();
+}
+function unklareMerken(name, zeilen, ersetzen){
+  const l = listeFinden(name);
+  if(!l) return;
+  const alle = (ersetzen ? [] : (l.unklar || [])).concat(zeilen.map(zeileAlsText))
+    .filter(Boolean).map(t => t.slice(0, 160));
+  const eindeutig = alle.filter((t, i) => alle.indexOf(t) === i).slice(0, 100);
+  if(eindeutig.length) l.unklar = eindeutig; else delete l.unklar;
+}
+function unklareKlaeren(name){
+  const l = listeFinden(name);
+  if(!l || !(l.unklar || []).length) return;
+  const zeilen = l.unklar.map(zeileLesen).filter(Boolean);
+  zeilen.forEach(z => { z.status = vorschauStatus(z, l.woerter || []); });
+  zeilen.klaeren = name;
+  state.listeInfo = null;
+  state.zielListe = name;
+  state.einfVorschau = zeilen;
+  state.screen = "wortedazu";
+  render(); window.scrollTo(0, 0);
+}
+
 /* Woerter speichern und die Liste mit Rueckmeldung oeffnen. */
-function paareSpeichern(paare, geprueft, unklar){
+function paareSpeichern(paare, geprueft, unklar, klaeren){
   const name = zielListeSichern();
   const keys = [];
   paare.forEach(z=>{
@@ -24726,6 +24899,10 @@ function paareSpeichern(paare, geprueft, unklar){
   doppeltHinweisHolen();          // Hinweis gehoert hier in die Liste, nicht ins Feld
   const vorher = ((listeFinden(name) || {}).woerter || []).length;
   const neu = zuListeHinzufuegen(name, keys);
+  const rest = Array.isArray(unklar) ? unklar : [];
+  if(klaeren && klaeren !== name) unklareMerken(klaeren, [], true);
+  unklareMerken(name, rest, klaeren === name);
+  unklar = rest.length;
   saveProgress(); syncToCloud();
   state.listeInfo = { geprueft: geprueft || paare.length, neu: neu, drin: keys.length - neu, unklar: unklar || 0, name: name };
   state.einfVorschau = null;
@@ -24934,8 +25111,10 @@ function renderWorteDazu(){
                                        inliste: "schon in dieser Liste", unklar: "unklar – bitte beide Felder füllen" }[z.status]}</span>
           </div>`).join("")}
       </div>
-      <button class="btn" id="wd-vz-speichern" style="margin-top:12px;">✓ Speichern</button>
-      <button class="btn neutral" id="wd-vz-abbrechen" style="margin-top:8px;">Zurück zum Text</button>
+      ${zaehle("unklar") ? `<p class="muted" style="margin:12px 0 0;">Unklare Zeilen gehen nicht verloren. Du findest sie in der Liste und kannst sie später ergänzen.</p>` : ""}
+      <button class="btn" id="wd-vz-speichern" style="margin-top:12px;">${!zaehle("unklar") ? "✓ Speichern"
+        : (vors.length - zaehle("unklar") ? `${vors.length - zaehle("unklar")} speichern, ${zaehle("unklar")} später klären` : "Später klären")}</button>
+      <button class="btn neutral" id="wd-vz-abbrechen" style="margin-top:8px;">${vors.klaeren ? "Zurück zur Liste" : "Zurück zum Text"}</button>
     </div>` : `
     <div class="wd-reiterleiste" role="tablist" aria-label="Wie kommen die Wörter dazu?">
       ${reiter("einfuegen", "Einfügen")}${reiter("auswaehlen", "Auswählen")}${reiter("eintippen", "Eintippen")}
@@ -25113,7 +25292,7 @@ function renderWorteDazu(){
        unklaren Zeilen kommt die Pruef-Ansicht dazwischen. */
     if(!zeilen.some(z => z.status === "unklar")){
       state.einfText = "";
-      paareSpeichern(zeilen, zeilen.length, 0);
+      paareSpeichern(zeilen, zeilen.length, []);
       return;
     }
     state.einfVorschau = zeilen;
@@ -25128,19 +25307,33 @@ function renderWorteDazu(){
   document.querySelectorAll('[data-vz-de]').forEach(el=> el.addEventListener('change', ()=>{
     state.einfVorschau[+el.dataset.vzDe].de = el.value; neuBewerten(); render(); }));
   document.querySelectorAll('[data-vz-weg]').forEach(el=> el.addEventListener('click', ()=>{
+    const klaeren = state.einfVorschau.klaeren;
     state.einfVorschau.splice(+el.dataset.vzWeg, 1);
-    if(!state.einfVorschau.length) state.einfVorschau = null;
+    if(!state.einfVorschau.length){
+      state.einfVorschau = null;
+      if(klaeren){                       // alle verworfen: nichts mehr offen
+        unklareMerken(klaeren, [], true);
+        saveProgress(); syncToCloud();
+        listeOeffnen(LISTEN_ZEICHEN + klaeren);
+        return;
+      }
+    }
     render(); }));
-  an('wd-vz-abbrechen', ()=>{ state.einfVorschau = null; render(); });
+  an('wd-vz-abbrechen', ()=>{
+    const klaeren = (state.einfVorschau || {}).klaeren;
+    state.einfVorschau = null;
+    if(klaeren){ listeOeffnen(LISTEN_ZEICHEN + klaeren); return; }
+    render();
+  });
   an('wd-vz-speichern', ()=>{
     const nf = document.getElementById('wd-neu-name');
     if(nf) state.neuListeName = nf.value;
     const v = state.einfVorschau || [];
     const gut = v.filter(z => z.status === "neu" || z.status === "sammlung");
     const schon = v.filter(z => z.status === "inliste");
-    if(!gut.length && !schon.length) return;
+    if(!v.length) return;
     state.einfText = "";
-    paareSpeichern(gut.concat(schon), v.length, v.filter(z => z.status === "unklar").length);
+    paareSpeichern(gut.concat(schon), v.length, v.filter(z => z.status === "unklar"), v.klaeren);
   });
   an('wd-fertig', ()=>{ state.listeInfo = null; listeOeffnen(LISTEN_ZEICHEN + ziel); });
   an('gpt-kopieren', ()=>{
