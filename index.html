@@ -4464,6 +4464,7 @@ body .wd-reiterleiste{ display:grid; grid-template-columns:repeat(3, 1fr); gap:4
 body .wd-reiter{ min-height:44px; border:0; border-radius:12px; background:transparent; font-family:inherit;
   font-size:15px; font-weight:700; color:var(--tinte-hell); cursor:pointer; }
 body .wd-reiter.an{ background:var(--birke); color:var(--tinte); box-shadow:0 2px 0 var(--honig-lippe); }
+body .ml-ordnung{ grid-template-columns:repeat(2, 1fr); margin:6px 0 10px; }
 body .wd-reiter:focus-visible{ outline:3px solid var(--lapis); outline-offset:1px; }
 body .ev-korb.ev-korb-fest{ position:sticky; bottom:96px; z-index:20; background:var(--birke);
   border:1.5px solid var(--honig); box-shadow:0 6px 18px rgba(51,40,28,.16); flex-wrap:wrap; row-gap:6px; }
@@ -5179,7 +5180,7 @@ body .wb-zahlen span{ font-size:12px; color:var(--tinte-hell); line-height:1.3; 
    VOKABEL-DATEN  (Vokabeln 7 Juli)
 --------------------------------------------------- */
 const CATEGORY_NAME = "Beispiel Vokabeln";
-const APP_VERSION = "97.5 – Listen bleiben da";
+const APP_VERSION = "97.6 – Listen nach Name";
 
 /* Die Pakete, in denen die Woerter stecken. Reihenfolge hier =
    Reihenfolge auf dem Bildschirm. "klasse" ist vorbereitet: Sobald
@@ -7085,7 +7086,7 @@ function renderLingoraFrage(){
   /* Eigene Listen zuerst: Wer sich fuer Freitag eine gebaut hat, will
      im Plan genau die - nicht das ganze Lehrwerkspaket. Sie heissen
      ueberall "★ Name", und woerterVonQuelle() versteht das schon. */
-  const kats = listenAktiv().map(l => LISTEN_ZEICHEN + l.name)
+  const kats = listenGeordnet(listenAktiv()).map(l => LISTEN_ZEICHEN + l.name)
                  .concat(categories().filter(k => k !== "Alle"));
 
   let inhalt = "";
@@ -10795,6 +10796,7 @@ function loadSave(){
     /* Geprueft wird erst beim Benutzen (aktiverNotenschluessel): Die Tabelle
        NOTEN_SCHLUESSEL gibt es hier noch nicht, der Zugriff brach ab. */
     if(typeof data.gradeKey === "string") state.gradeKey = data.gradeKey;
+    if(data.listenOrdnung === "name") state.listenOrdnung = "name";
   }catch(e){
     /* Speicher blockiert (z.B. Vorschau-Sandbox) - Standardwerte bleiben.
        v97.5: Aber nie wieder still. Bricht das Lesen mittendrin ab, wuerde
@@ -10864,6 +10866,7 @@ function saveProgress(){ if(state.guest) return;   // Testmodus speichert bewuss
          Abgleich "gespeichert gegen gelesen". */
       listen: state.listen,
       portrait: state.portrait,
+      listenOrdnung: state.listenOrdnung,
       gradeKey: state.gradeKey
     }));
   }catch(e){ /* Speicher nicht verfügbar - Fortschritt bleibt nur für diese Sitzung erhalten */ }
@@ -10917,6 +10920,7 @@ const state = {
   skinDrehX: null,
   skinDrehY: null,
   skinReturnTo: "start",
+  listenOrdnung: "zeit",   // Reihenfolge der eigenen Listen: "zeit" oder "name" (je Geraet)
   gradeKey: "mild",        // Notenschluessel: "mild" oder "schule"
   playerName: "",
   category: "Alle",
@@ -17441,7 +17445,7 @@ function kartenAuswahlName(){
    gebaut werden. Zwei Listen waeren zwei Wahrheiten. */
 function kartenQuellen(){
   const neueste = listeNeueste();
-  const eigene = listenAktiv().map(l => ({
+  const eigene = listenGeordnet(listenAktiv()).map(l => ({
     wert: LISTEN_ZEICHEN + l.name,
     name: l.name,
     anzahl: (l.woerter || []).length,
@@ -24046,7 +24050,7 @@ function paketAuswahlHtml(){
   const eigenes = alle.find(p => p.name === CUSTOM_CATEGORY_NAME) || null;
   const pakete  = alle.filter(p => p.name !== CUSTOM_CATEGORY_NAME)
                       .filter(p => !q || suchNormal(p.name).indexOf(q) >= 0);
-  const listen  = listenAktiv().filter(l => !q || suchNormal(l.name).indexOf(q) >= 0);
+  const listen  = listenGeordnet(listenAktiv()).filter(l => !q || suchNormal(l.name).indexOf(q) >= 0);
   /* Die zuletzt hochgeladene oder gebaute Liste - die sucht man nach
      dem Anlegen als erstes, und genau dann steht sie irgendwo
      zwischen zwanzig Kacheln. */
@@ -24180,7 +24184,7 @@ function evSucheHtml(){
   const paket   = state.evPaket || "";
   const imDazu  = state.screen === "wortedazu";
   const zielJetzt = imDazu ? zielListeName() : "";
-  const quellListen = listenNachZeit().filter(x => x.name !== zielJetzt);
+  const quellListen = listenGeordnet(listenNachZeit()).filter(x => x.name !== zielJetzt);
 
   /* Eine Zeile je Wort - dieselbe Machart, egal ob sie aus der Suche
      oder aus einem geoeffneten Paket kommt. */
@@ -24815,6 +24819,14 @@ function listeAutoName(){
 function listenNachZeit(){
   return listenAktiv().slice().sort((a, b) => (b.zuletzt || 0) - (a.zuletzt || 0));
 }
+/* v97.6 - "Nach Name": Wer seine Listen 001_, 002_ ... nennt, will sie
+   ueberall in dieser Reihenfolge sehen. Zahlen zaehlen als Zahlen, "10"
+   steht also hinter "9". Ohne diese Wahl bleibt jede Anzeige, wie sie war. */
+function listenGeordnet(listen){
+  if(state.listenOrdnung !== "name") return listen;
+  return listen.slice().sort((a, b) =>
+    String(a.name).localeCompare(String(b.name), "de", { numeric: true, sensitivity: "base" }));
+}
 /* Das Ziel fuer neue Woerter: gewaehlte Liste, sonst die zuletzt
    bearbeitete. Gibt es keine, wird beim ersten Speichern eine angelegt. */
 function zielListeName(){
@@ -24959,10 +24971,11 @@ async function jetztAbgleichen(){
 }
 
 function renderCustomVocab(){
-  const listen  = listenNachZeit();
-  const archiv  = listenAlle().filter(l => l.archiv).sort((a, b) => (b.zuletzt || 0) - (a.zuletzt || 0));
+  const nachZeit = listenNachZeit();
+  const listen  = listenGeordnet(nachZeit);
+  const archiv  = listenGeordnet(listenAlle().filter(l => l.archiv).sort((a, b) => (b.zuletzt || 0) - (a.zuletzt || 0)));
   const eigene  = eigeneEindeutig();
-  const zuletzt = listen[0] || null;
+  const zuletzt = nachZeit[0] || null;
   const IC_KORB = `<svg class="lc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const IC_ORDNER = `<svg class="lc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6.5l2 2H21v11H3zM12 11.5v5M9.5 14l2.5 2.5 2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const IC_HOLEN = `<svg class="lc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6.5l2 2H21v11H3zM12 16.5v-5M9.5 14l2.5-2.5 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -25007,6 +25020,12 @@ function renderCustomVocab(){
     ${(listen.length || eigene.length || archiv.length) ? `
     <div class="panel">
       <p class="ml-kopf">Meine Listen${listen.length ? " (" + listen.length + ")" : ""}</p>
+      ${listen.length + archiv.length > 1 ? `
+      <div class="wd-reiterleiste ml-ordnung" role="group" aria-label="Listen sortieren">
+        ${[["zeit", "Neueste zuerst"], ["name", "Nach Name"]].map(([o, txt]) => `
+        <button type="button" class="wd-reiter ${(state.listenOrdnung === "name" ? "name" : "zeit") === o ? "an" : ""}" data-ml-ordnung="${o}"
+                aria-pressed="${(state.listenOrdnung === "name" ? "name" : "zeit") === o}">${txt}</button>`).join("")}
+      </div>` : ""}
       <div class="ml-liste">
         ${listen.map(l => listenReihe(l, false)).join("") || `<p class="muted" style="margin:4px 0;">Alle Listen liegen im Archiv.</p>`}
         ${eigene.length ? `<div class="ml-reihe">${oeffnenKnopf(CUSTOM_CATEGORY_NAME, "✏️", "Alle meine Wörter", eigene.length)}</div>` : ""}
@@ -25035,6 +25054,14 @@ function renderCustomVocab(){
 
   const an = (id, was)=>{ const el = document.getElementById(id); if(el) el.addEventListener('click', was); };
   an('ml-abgleich', jetztAbgleichen);
+  document.querySelectorAll('[data-ml-ordnung]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.listenOrdnung = el.dataset.mlOrdnung;
+      saveProgress(); render();
+      const neu = document.querySelector('[data-ml-ordnung="' + state.listenOrdnung + '"]');
+      if(neu) neu.focus({ preventScroll: true });
+    });
+  });
   an('ml-dazu', ()=>{ state.zielListe = "__neu__"; state.neuListeName = ""; state.einfText = ""; state.einfVorschau = null; state.listeBau = []; state.evPaket = ""; state.evSuche = ""; state.wdTab = "einfuegen"; state.screen = "wortedazu"; render(); });
   an('ml-zuletzt-oeffnen', ()=>{ if(zuletzt) listeOeffnen(LISTEN_ZEICHEN + zuletzt.name); });
   an('ml-ueben', ()=>{ if(zuletzt) listeJetztUeben(LISTEN_ZEICHEN + zuletzt.name); });
@@ -25077,7 +25104,7 @@ function listeJetztUeben(wert){
 /* --- Woerter hinzufuegen ---------------------------------------------- */
 function renderWorteDazu(){
   const ziel   = zielListeName();
-  const listen = listenNachZeit();
+  const listen = listenGeordnet(listenNachZeit());
   const l      = ziel ? listeFinden(ziel) : null;
   const drin   = l ? (l.woerter || []) : [];
   const vors   = Array.isArray(state.einfVorschau) ? state.einfVorschau : null;
