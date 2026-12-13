@@ -5170,7 +5170,7 @@ body .wb-zahlen span{ font-size:12px; color:var(--tinte-hell); line-height:1.3; 
    VOKABEL-DATEN  (Vokabeln 7 Juli)
 --------------------------------------------------- */
 const CATEGORY_NAME = "Beispiel Vokabeln";
-const APP_VERSION = "97.2 – Workbook für Noki";
+const APP_VERSION = "97.3 – Wörter auf allen Geräten";
 
 /* Die Pakete, in denen die Woerter stecken. Reihenfolge hier =
    Reihenfolge auf dem Bildschirm. "klasse" ist vorbereitet: Sobald
@@ -10725,10 +10725,12 @@ function loadSave(){
     if(data.workbook && typeof data.workbook === "object") state.workbook = data.workbook;
     if(data.wortStand && typeof data.wortStand === "object") state.wortStand = data.wortStand;
     if(data.weggeworfen && typeof data.weggeworfen === "object") state.weggeworfen = data.weggeworfen;
+    if(data.abgleichBasis && typeof data.abgleichBasis === "object") state.abgleichBasis = data.abgleichBasis;
     if(NOTEN_SCHLUESSEL[data.gradeKey]) state.gradeKey = data.gradeKey;
   }catch(e){ /* Speicher blockiert (z.B. Vorschau-Sandbox) - Standardwerte bleiben */ }
 }
 function saveProgress(){ if(state.guest) return;   // Testmodus speichert bewusst nichts
+  try{ abgleichStempeln(); }catch(e){ console.error("Stempeln fehlgeschlagen:", e); }
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       playerName: state.playerName,
@@ -10772,6 +10774,7 @@ function saveProgress(){ if(state.guest) return;   // Testmodus speichert bewuss
       wortStand: state.wortStand,
       boxTreffer: state.boxTreffer,
       weggeworfen: state.weggeworfen,
+      abgleichBasis: state.abgleichBasis || null,
       /* BIS 94.9 FEHLTEN DIESE BEIDEN HIER.
 
          loadSave() hat data.listen und data.portrait immer gelesen -
@@ -11091,7 +11094,7 @@ function wegIst(art, id){
 function wegVereinen(lokal, cloud){
   const raus = {};
   const grenze = Date.now() - WEG_FRIST;
-  ["plan", "wort"].forEach(art=>{
+  ["plan", "wort", "liste"].forEach(art=>{
     const a = (lokal && lokal[art]) || {};
     const b = (cloud && cloud[art]) || {};
     const fach = {};
@@ -11113,15 +11116,26 @@ function wegVereinen(lokal, cloud){
    nach dem naechsten Laden vor einer leeren Liste. Plaene und Listen
    hatten ihren Helfer schon, die Woerter nicht. */
 function vokabelnVereinen(lokal, cloud){
-  const raus = Array.isArray(lokal) ? lokal.slice() : [];
+  /* v97.3 - Ein Grabstein gilt nur, wenn er JUENGER ist als das Wort.
+     Vorher blieb ein geloeschtes und spaeter neu eingetragenes Wort auf
+     jedem anderen Geraet fuer immer unsichtbar. "am" ist der Zeitpunkt
+     des Eintragens; Woerter von frueher haben keinen - hier auf dem
+     Geraet bleiben sie deshalb stehen. */
+  const raus = (Array.isArray(lokal) ? lokal : [])
+    .filter(w => !(w && w.am && wegNach("wort", wortSchluessel(w), w.am)));
   const da = {};
-  raus.forEach(w=>{ const k = wortSchluessel(w); if(k) da[k] = true; });
+  raus.forEach((w, i)=>{ const k = wortSchluessel(w); if(k && da[k] === undefined) da[k] = i; });
   (Array.isArray(cloud) ? cloud : []).forEach(w=>{
     const k = wortSchluessel(w);
-    if(!k || k === "|" || da[k]) return;
-    if(wegIst("wort", k)) return;        // absichtlich geloescht
+    if(!k || k === "|") return;
+    if(wegNach("wort", k, w.am)) return;        // absichtlich geloescht
+    if(da[k] !== undefined){
+      /* Gleiches Wort, aber dort spaeter bearbeitet (Gross/Klein) */
+      if((w.am || 0) > (raus[da[k]].am || 0)) raus[da[k]] = w;
+      return;
+    }
+    da[k] = raus.length;
     raus.push(w);
-    da[k] = true;
   });
   return raus;
 }
@@ -11148,14 +11162,166 @@ function plaeneVereinen(lokal, cloud){
   return raus;
 }
 
-function listenVereinen(lokal, cloud){
-  const raus = Array.isArray(lokal) ? lokal.slice() : [];
-  const da = {};
-  raus.forEach(l => { if(l && l.name) da[l.name] = true; });
-  (Array.isArray(cloud) ? cloud : []).forEach(l=>{
-    if(l && l.name && !da[l.name]){ raus.push(l); da[l.name] = true; }
+/* v97.3 - Zwei Fassungen DERSELBEN Liste werden Wort fuer Wort vereint.
+
+   Bis 97.2 zaehlte nur der Name: Gab es hier schon eine Liste "Unit 2",
+   wurde die aus der Cloud ganz uebergangen. Woerter, die am Rechner in
+   eine vorhandene Liste kamen, erschienen deshalb nie auf dem Tablet.
+
+     l.stand   wann die Liste zuletzt veraendert wurde
+     l.ae      je veraendertem Wort ein Zeitpunkt:
+               plus = hinzugefuegt, minus = herausgenommen */
+function listeVereinen(a, b){
+  const neu = (b.stand || 0) > (a.stand || 0) ? b : a;
+  const alt = neu === a ? b : a;
+  const ae = Object.assign({}, a.ae || {});
+  Object.keys(b.ae || {}).forEach(k=>{
+    if(!ae[k] || Math.abs(b.ae[k]) > Math.abs(ae[k])) ae[k] = b.ae[k];
   });
+  const woerter = [];
+  const da = {};
+  (neu.woerter || []).concat(alt.woerter || []).forEach(k=>{
+    if(da[k] || ae[k] < 0) return;
+    da[k] = true; woerter.push(k);
+  });
+  const paare = Object.assign({}, alt.paare || {}, neu.paare || {});
+  Object.keys(paare).forEach(k=>{ if(!da[k]) delete paare[k]; });
+  const raus = Object.assign({}, neu, { woerter: woerter, paare: paare });
+  if(Object.keys(ae).length) raus.ae = ae;
+  const zuletzt = Math.max(a.zuletzt || 0, b.zuletzt || 0);
+  if(zuletzt) raus.zuletzt = zuletzt;
   return raus;
+}
+
+function listenVereinen(lokal, cloud){
+  const raus = [];
+  const da = {};
+  const nimm = l=>{
+    if(!l || !l.name) return;
+    if(wegNach("liste", l.name, Math.max(l.stand || 0, l.zuletzt || 0))) return;
+    const i = da[l.name];
+    if(i === undefined){ da[l.name] = raus.length; raus.push(l); }
+    else raus[i] = listeVereinen(raus[i], l);
+  };
+  (Array.isArray(lokal) ? lokal : []).forEach(nimm);
+  (Array.isArray(cloud) ? cloud : []).forEach(nimm);
+  return raus;
+}
+
+/* Ist der Grabstein juenger als der Eintrag? */
+function wegNach(art, id, seit){
+  const fach = wegAlle()[art];
+  return !!(fach && Number(fach[String(id)]) > (Number(seit) || 0));
+}
+
+/* --- Was hat sich HIER geaendert? ------------------------------------
+   Woerter und Listen werden an ueber zehn Stellen veraendert. Statt an
+   jeder einen Zeitstempel zu setzen (und an der elften zu vergessen),
+   vergleicht die App vor jedem Speichern mit dem zuletzt abgeglichenen
+   Stand und stempelt den Unterschied. Die Basis gehoert immer zu EINEM
+   Kind (von) - nach einem Profilwechsel wird nichts verglichen, sonst
+   saehe das Leeren wie ein Loeschen aus. */
+function abgleichBasisSetzen(){
+  const l = {};
+  (state.listen || []).forEach(x=>{
+    if(x && x.name) l[x.name] = { w: (x.woerter || []).slice(), a: x.archiv ? 1 : 0 };
+  });
+  state.abgleichBasis = {
+    von: state.datenVon || null,
+    w: (state.customVocab || []).map(wortSchluessel),
+    l: l
+  };
+}
+
+function abgleichStempeln(){
+  if(state.guest) return;
+  const b = state.abgleichBasis;
+  const jetzt = Date.now();
+  if(!b || !Array.isArray(b.w) || !b.l || b.von !== (state.datenVon || null)){
+    /* Erster Lauf mit 97.3: Woerter, die trotz Grabstein hier in einer
+       Liste stehen, wurden nach dem Loeschen neu eingetragen. Ohne
+       Zeitpunkt blieben sie auf den anderen Geraeten unsichtbar. */
+    const inListe = {};
+    (state.listen || []).forEach(x => ((x && x.woerter) || []).forEach(k => { inListe[k] = true; }));
+    (state.customVocab || []).forEach(w=>{
+      const k = wortSchluessel(w);
+      if(w && !w.am && inListe[k] && wegIst("wort", k)) w.am = jetzt;
+    });
+    abgleichBasisSetzen();
+    return;
+  }
+  const vorher = {}, nachher = {};
+  b.w.forEach(k => { vorher[k] = true; });
+  (state.customVocab || []).forEach(w=>{
+    const k = wortSchluessel(w);
+    nachher[k] = true;
+    if(w && !vorher[k]) w.am = jetzt;
+  });
+  b.w.forEach(k => { if(!nachher[k]) wegMerken("wort", k); });
+
+  const listenDa = {};
+  (state.listen || []).forEach(x=>{
+    if(!x || !x.name) return;
+    listenDa[x.name] = true;
+    const alt = b.l[x.name];
+    if(!alt){ x.stand = jetzt; return; }
+    const warDa = {}, istDa = {};
+    alt.w.forEach(k => { warDa[k] = true; });
+    (x.woerter || []).forEach(k => { istDa[k] = true; });
+    const dazu = Object.keys(istDa).filter(k => !warDa[k]);
+    const fort = Object.keys(warDa).filter(k => !istDa[k]);
+    if(dazu.length || fort.length){
+      x.ae = Object.assign({}, x.ae || {});
+      dazu.forEach(k => { x.ae[k] = jetzt; });
+      fort.forEach(k => { x.ae[k] = -jetzt; });
+    }
+    if(dazu.length || fort.length || !!alt.a !== !!x.archiv) x.stand = jetzt;
+  });
+  Object.keys(b.l).forEach(n => { if(!listenDa[n]) wegMerken("liste", n); });
+  abgleichBasisSetzen();
+}
+
+/* Den Cloud-Stand hereinholen, OHNE etwas Lokales zu verlieren. Laeuft
+   vor jedem Schreiben: savePlayer ersetzt Listen und Woerter als ganzes
+   Feld - ein Tablet mit dem Stand von gestern haette sonst nach einer
+   Uebungsrunde die neuen Woerter vom Rechner wieder geloescht. */
+function cloudEinmischen(p){
+  abgleichStempeln();
+  state.weggeworfen = wegVereinen(state.weggeworfen, p.weggeworfen);
+  state.customVocab = vokabelnVereinen(state.customVocab, p.customVocab);
+  state.listen      = listenVereinen(state.listen, p.listen);
+  if(Array.isArray(p.lingoraPlaene)) state.lingoraPlaene = plaeneVereinen(state.lingoraPlaene, p.lingoraPlaene);
+  state.wortStand   = wortStandVereinen(state.wortStand, p.wortStand);
+  state.boxTreffer  = boxTrefferVereinen(state.boxTreffer, p.boxTreffer);
+  state.workbook    = wbVereinen(state.workbook, p.workbook);
+  vokabelCacheLeeren();
+  abgleichBasisSetzen();
+  saveProgress();
+}
+
+/* Liegt hier etwas, das die Cloud noch nicht hat? Dann nachreichen -
+   sonst blieben Woerter, deren Hochladen einmal scheiterte, fuer immer
+   auf dem einen Geraet. */
+function cloudFehltEtwas(p){
+  const dort = {};
+  (Array.isArray(p.customVocab) ? p.customVocab : []).forEach(w => { dort[wortSchluessel(w)] = w.am || 0; });
+  if((state.customVocab || []).some(w=>{
+    const k = wortSchluessel(w);
+    return dort[k] === undefined || dort[k] < (w.am || 0);
+  })) return true;
+  const listen = {};
+  (Array.isArray(p.listen) ? p.listen : []).forEach(l => { if(l && l.name) listen[l.name] = l; });
+  if((state.listen || []).some(l=>{
+    const d = l && listen[l.name];
+    if(!d || (l.stand || 0) > (d.stand || 0)) return true;
+    const w = {};
+    (d.woerter || []).forEach(k => { w[k] = true; });
+    return (l.woerter || []).some(k => !w[k]);
+  })) return true;
+  return ["wort", "liste"].some(art=>{
+    const hier = wegAlle()[art] || {}, da = (p.weggeworfen && p.weggeworfen[art]) || {};
+    return Object.keys(hier).some(k => !(da[k] >= hier[k]));
+  });
 }
 
 /* Alles, was einem KIND gehoert und nicht dem Geraet. Beim Wechsel des
@@ -11177,6 +11343,10 @@ function lernstandLeeren(){
   state.wortStand = {};
   state.boxTreffer = {};
   state.weggeworfen = {};
+  state.abgleichBasis = null;
+  state.abgeglichenAm = 0;
+  state.syncFehler = false;
+  state.workbook = {};         // fehlte seit 97.0 - waere ins naechste Konto gewandert
   state.meineLinks = [];
   state.spitzname = "";
   state.customSkin = "";
@@ -11212,6 +11382,7 @@ function applyPlayerToState(player){
      Leer heisst "gehoert noch niemandem" - dann ist Zusammenfuehren
      ungefaehrlich, denn es gibt nichts Fremdes zu uebernehmen. */
   const selbesKind = !state.datenVon || state.datenVon === player.id;
+  if(selbesKind) abgleichStempeln();      // was hier neu ist, bekommt jetzt seinen Zeitpunkt
   if(!selbesKind) lernstandLeeren();
   state.datenVon = player.id;
   state.cloudId = player.id;
@@ -11284,6 +11455,9 @@ function applyPlayerToState(player){
                                 : Object.assign({}, player.boxTreffer || {});
   state.workbook   = selbesKind ? wbVereinen(state.workbook, player.workbook)
                                 : wbVereinen({}, player.workbook);
+  abgleichBasisSetzen();
+  state.abgeglichenAm = Date.now();
+  if(cloudFehltEtwas(player)) setTimeout(()=>{ try{ syncToCloud(); }catch(e){} }, 0);
   skinFrontAuffrischen();
   state.parentUnlocked = false;   // beim Profilwechsel wieder zusperren
   state.parentPinHash = player.parentPinHash || null;
@@ -11296,6 +11470,10 @@ function applyPlayerToState(player){
   saveProgress();
 }
 
+/* Bildschirme, auf denen ein Abgleich nichts unterbricht: keine Runde,
+   kein halb ausgefuelltes Feld. */
+const ABGLEICH_SCHIRME = ["start", "shop", "uebenvokabeln", "customvocab"];
+
 // Frischen Stand holen - setzt eine bestehende Anmeldung voraus.
 async function refreshFromCloud(){
   if(!state.cloudId) return;
@@ -11306,9 +11484,11 @@ async function refreshFromCloud(){
     const player = await db.getPlayerById(state.cloudId);
     if(!player) return;
     applyPlayerToState(player);
-    if(state.screen === "start" || state.screen === "shop"){ render(); }
+    if(ABGLEICH_SCHIRME.indexOf(state.screen) >= 0){ render(); }
+    return true;
   }catch(e){
     console.error("Cloud-Abgleich fehlgeschlagen:", e);
+    return false;
   }
 }
 
@@ -11395,6 +11575,11 @@ async function registerNewAccount(){
 // Beim Profilwechsel wirklich abmelden - sonst behielte das Gerät die
 // Schreibrechte für das vorherige Konto.
 async function signOutCloud(){
+  /* Erst fertig speichern - sonst ginge das eben Eingetragene mit dem
+     Leeren des Geraetespeichers verloren. Hoechstens 4 Sekunden. */
+  if(state.cloudId && pendingSyncPromise){
+    await Promise.race([pendingSyncPromise.catch(()=>{}), new Promise(ok => setTimeout(ok, 4000))]);
+  }
   state.cloudId = null;
   try{
     const db = await getVokabelDB();
@@ -11547,6 +11732,17 @@ function syncToCloud(){
   const p = syncQueue.then(async ()=>{
     const db = await getVokabelDB();
     if(!db.available) return;
+    if(state.cloudId !== cloudId) return;       // inzwischen abgemeldet
+    let gelesen = false;
+    try{
+      const frisch = await db.getPlayerById(cloudId);
+      if(state.cloudId !== cloudId) return;
+      if(frisch) cloudEinmischen(frisch);
+      gelesen = true;
+    }catch(e){
+      console.warn("Cloud-Stand vor dem Speichern nicht lesbar:", e);
+      if(state.cloudId !== cloudId) return;
+    }
     const avgGrade = computeAvgGrade();
     const payload = {
       name: state.playerName,
@@ -11600,7 +11796,11 @@ function syncToCloud(){
     }
     if(state.spitzname){ payload.spitzname = state.spitzname; }
     if(state.portrait){ payload.portrait = state.portrait; }
-    if(state.listen && state.listen.length){ payload.listen = state.listen; }
+    if(Array.isArray(state.listen)){ payload.listen = state.listen; }
+    /* Ohne Blick in die Cloud keine Woerter und Listen ersetzen - dort
+       koennte Neueres liegen. Sie bleiben hier gespeichert und gehen
+       beim naechsten Abgleich mit (cloudFehltEtwas). */
+    if(!gelesen){ delete payload.customVocab; delete payload.listen; }
     if(state.parentPinHash){ payload.parentPinHash = state.parentPinHash; }
     if(state.parentPinSalt){ payload.parentPinSalt = state.parentPinSalt; }
     if(avgGrade !== null){ payload.avgGrade = avgGrade; }
@@ -11623,35 +11823,35 @@ function syncToCloud(){
         });
       }
     }catch(e){ /* Rangliste ist Beiwerk - sie darf nie das Speichern kippen */ }
-    try{
-      await db.savePlayer(cloudId, payload);
-    }catch(e){
-      // Sicherheitsnetz: Sind die Firestore-Regeln noch nicht um ein neues
-      // Feld ergaenzt, lehnt der Server den GANZEN Schreibvorgang ab - auch
-      // Muenzen, Noten und Inventar kaemen dann nicht an. Beim zweiten
-      // Versuch fliegen deshalb alle jungen Felder raus. Lieber die neue
-      // Funktion vorerst nur lokal, als den Spielstand verlieren.
-      console.error("Cloud-Sync fehlgeschlagen:", e);
-      // Felder, die es noch nicht lange gibt. Lehnt der Server einen davon ab
-      // (weil die Regeln noch nicht ergaenzt sind), fliegen sie beim zweiten
-      // Versuch raus - damit Muenzen, Noten und Inventar trotzdem ankommen.
-      // "spitzname" und "portrait" gehoeren seit Version 48/50 dazu; ohne sie
-      // hier waere ein fehlendes Regel-Feld gleichbedeutend mit "gar nichts
-      // wird mehr gespeichert".
-      const JUNGE_FELDER = ["wortStand", "boxTreffer", "customSkin", "spitzname", "portrait", "listen", "diamanten", "lingoraPlaene", "weggeworfen", "lingoraPlanAktiv"];
-      const dabei = JUNGE_FELDER.filter(f => payload[f] !== undefined);
-      if(dabei.length){
-        try{
-          const sparsam = Object.assign({}, payload);
-          dabei.forEach(f => delete sparsam[f]);
-          await db.savePlayer(cloudId, sparsam);
-          console.warn("Ohne " + dabei.join(" und ") +
-                       " gespeichert - bitte die Firestore-Regeln ergaenzen.");
-        }catch(e2){
-          console.error("Auch der zweite Versuch schlug fehl:", e2);
-        }
+    /* Sicherheitsnetz: Kennen die Firestore-Regeln ein Feld noch nicht,
+       lehnt der Server den GANZEN Schreibvorgang ab - auch Muenzen und
+       Noten. Deshalb in drei Stufen: alles; ohne das juengste Feld; ohne
+       alle jungen Felder.
+
+       v97.3: "workbook" fehlte hier seit 97.0. Haetten die Regeln es
+       nicht gekannt, waere auch der zweite Versuch gescheitert - und gar
+       nichts mehr angekommen. Es fliegt als Erstes und allein heraus,
+       damit Listen und Lernstand nicht mitgerissen werden.
+       NEUE FELDER IMMER HIER EINTRAGEN. */
+    const NEUESTE_FELDER = ["workbook"];
+    const JUNGE_FELDER = NEUESTE_FELDER.concat(["wortStand", "boxTreffer", "customSkin", "spitzname", "portrait", "listen", "diamanten", "lingoraPlaene", "weggeworfen", "lingoraPlanAktiv"]);
+    let gespeichert = false;
+    for(const ohne of [[], NEUESTE_FELDER, JUNGE_FELDER]){
+      const daten = Object.assign({}, payload);
+      ohne.forEach(f => delete daten[f]);
+      try{
+        await db.savePlayer(cloudId, daten);
+        gespeichert = ohne !== JUNGE_FELDER;     // ohne Listen ist es nicht ganz angekommen
+        if(ohne.length) console.warn("Ohne " + ohne.join(", ") + " gespeichert - bitte die Firestore-Regeln ergaenzen.");
+        break;
+      }catch(e){
+        console.error("Cloud-Sync fehlgeschlagen:", e);
       }
     }
+    if(state.cloudId !== cloudId) return;
+    state.syncFehler = !gespeichert || !gelesen;
+    if(!state.syncFehler) state.abgeglichenAm = Date.now();
+    abgleichZeileAuffrischen();
   });
   syncQueue = p;
   pendingSyncPromise = p;
@@ -15959,7 +16159,8 @@ function startVerdrahten(){
   const zurAnmeldung = ()=>{ state.guest=false; state.playerName=""; state.playerPin=""; state.coins=0; state.inventory={}; state.sessionLog=[]; state.loginError=null; state.loginNotice=null; state.screen="start"; render(); }; const suBtn = document.getElementById('signup-btn'); if(suBtn){ suBtn.addEventListener('click', zurAnmeldung); } const suBar = document.getElementById('guest-signup-bar'); if(suBar){ suBar.addEventListener('click', zurAnmeldung); }  const logoutBtn = document.getElementById('logout-btn');
   if(logoutBtn){
     logoutBtn.addEventListener('click', ()=>{
-      showConfirmModal('Wirklich abmelden? Zum Weiterspielen brauchst du Name und PIN.', async ()=>{
+      showConfirmModal((state.syncFehler ? 'Achtung: Deine letzten Änderungen sind noch nicht in der Cloud gespeichert und gehen beim Abmelden verloren. ' : '')
+        + 'Wirklich abmelden? Zum Weiterspielen brauchst du Name und PIN.', async ()=>{
         await signOutCloud();
         state.playerName = "";
         state.playerPin = "";
@@ -24126,7 +24327,7 @@ function wortBearbeiten(alt, enNeu, deNeu){
     if(kNeu !== kAlt && state.customVocab.some(w => w !== e && wortSchluessel(w) === kNeu)){
       state.customVocab = state.customVocab.filter(w => w !== e);   // gibt es schon
     } else {
-      e.en = enNeu; e.de = deNeu;
+      e.en = enNeu; e.de = deNeu; e.am = Date.now();
       e.accepted = [deNeu.toLowerCase()];
       delete e.enAccepted;
     }
@@ -24148,6 +24349,7 @@ function wortBearbeiten(alt, enNeu, deNeu){
     l.paare = Object.assign({}, l.paare || {});
     delete l.paare[kAlt];
     l.paare[kNeu] = { en: enNeu, de: deNeu };
+    l.stand = Date.now();
   });
 
   if(kNeu !== kAlt && state.wortStand && state.wortStand[kAlt] && !state.wortStand[kNeu]){
@@ -24531,6 +24733,34 @@ function paareSpeichern(paare, geprueft, unklar){
 }
 
 /* --- "Meine Listen": der eine Ort ------------------------------------ */
+/* v97.3 - Eltern tragen am Rechner ein, das Kind uebt am Tablet. Hier
+   steht, ob die Woerter wirklich angekommen sind. */
+function abgleichText(){
+  if(state.guest) return "";
+  if(state.syncFehler) return "<strong>Noch nicht in der Cloud gespeichert.</strong> Andere Geräte sehen deine letzten Änderungen noch nicht.";
+  if(!state.abgeglichenAm) return "Noch nicht mit deinen anderen Geräten abgeglichen.";
+  const d = new Date(state.abgeglichenAm);
+  return "Mit deinen anderen Geräten abgeglichen: " + (dateKey(d) === heuteKey() ? "heute" : d.toLocaleDateString("de-DE")) + ", " + timeKey(d) + " Uhr";
+}
+function abgleichZeileAuffrischen(){
+  const el = document.getElementById("ml-abgleich-text");
+  if(el) el.innerHTML = abgleichText();
+}
+async function jetztAbgleichen(){
+  const knopf = document.getElementById("ml-abgleich");
+  if(knopf){ knopf.disabled = true; knopf.textContent = "Gleicht ab …"; }
+  const zuLang = new Promise(ok => setTimeout(()=> ok(false), 15000));
+  const ok = await Promise.race([(async ()=>{
+    if(pendingSyncPromise){ try{ await pendingSyncPromise; }catch(e){} }
+    if(!(await refreshFromCloud())) return false;
+    const p = syncToCloud();
+    if(p) await p;
+    return !state.syncFehler;
+  })(), zuLang]);
+  if(!ok) state.syncFehler = true;
+  if(state.screen === "customvocab") render();
+}
+
 function renderCustomVocab(){
   const listen  = listenNachZeit();
   const archiv  = listenAlle().filter(l => l.archiv).sort((a, b) => (b.zuletzt || 0) - (a.zuletzt || 0));
@@ -24597,10 +24827,17 @@ function renderCustomVocab(){
       <p class="ml-hinweis">${IC_KORB}<span><strong>Löschen</strong> entfernt nur die Liste &ndash; die Vokabeln selbst werden dabei nicht gelöscht. Deine eingetragenen Wörter findest du weiter unter „Alle meine Wörter“.</span></p>
     </div>` : ""}
 
+    ${state.guest ? "" : `
+    <div class="panel">
+      <p class="muted" id="ml-abgleich-text" role="status" style="margin:0 0 10px;">${abgleichText()}</p>
+      <button class="btn neutral" id="ml-abgleich" style="margin:0;">Jetzt abgleichen</button>
+    </div>`}
+
     <button class="btn neutral" id="back-btn">✕ Zurück</button>
   `;
 
   const an = (id, was)=>{ const el = document.getElementById(id); if(el) el.addEventListener('click', was); };
+  an('ml-abgleich', jetztAbgleichen);
   an('ml-dazu', ()=>{ state.zielListe = "__neu__"; state.neuListeName = ""; state.einfText = ""; state.einfVorschau = null; state.listeBau = []; state.evPaket = ""; state.evSuche = ""; state.wdTab = "einfuegen"; state.screen = "wortedazu"; render(); });
   an('ml-zuletzt-oeffnen', ()=>{ if(zuletzt) listeOeffnen(LISTEN_ZEICHEN + zuletzt.name); });
   an('ml-ueben', ()=>{ if(zuletzt) listeJetztUeben(LISTEN_ZEICHEN + zuletzt.name); });
@@ -26756,7 +26993,7 @@ getVokabelDB().then(db=>{
 // frischen, sicheren Cloud-Abgleich anstoßen (nur auf Start-/Shop-Screen, um
 // eine laufende Übung nicht zu stören).
 function refreshIfStale(){
-  if(state.cloudId && (state.screen === "start" || state.screen === "shop")){
+  if(state.cloudId && ABGLEICH_SCHIRME.indexOf(state.screen) >= 0){
     attemptCloudLogin(true);
   }
 }
