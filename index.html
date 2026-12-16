@@ -4531,6 +4531,22 @@ body .wb-fehler:empty{ display:none; }
 .bs-klotzi.oben .bs-klotzi-koerper{ width:40px; height:40px; }
 .bs-klotzi.oben .bs-klotzi-koerper svg{ width:40px; height:40px; }
 .bs-klotzi.oben .bs-blase{ margin-bottom:0; margin-top:2px; font-size:13px; padding:5px 10px; }
+.bs-klotzi.gag{ z-index:1; }
+.bs-klotzi.gag .bs-klotzi-koerper{ position:relative; width:auto; min-width:52px; height:auto; }
+.bs-klotzi.gag .bs-blase{ position:absolute; left:0; bottom:calc(100% + 8px); margin:0; width:max-content; }
+.bs-klotzi.gag.rechts .bs-blase{ left:auto; right:62px; max-width:150px; }
+.bs-klotzi-koerper .bs-schirm, .bs-klotzi-koerper .bs-hut, .bs-klotzi-koerper .bs-tasse{ position:absolute; }
+.bs-klotzi-koerper .bs-hut{ left:0; bottom:40px; }
+.bs-klotzi-koerper .bs-schirm{ left:-16px; bottom:20px; z-index:-1; }
+.bs-klotzi-koerper .bs-tasse{ left:40px; bottom:0; }
+.bs-tropfen{ position:absolute; left:0; bottom:52px; width:3px; height:7px; background:#7fa3bd; animation:bs-tropfen .7s linear infinite; }
+.bs-tropfen:nth-of-type(2){ left:14px; animation-delay:.2s; } .bs-tropfen:nth-of-type(3){ left:32px; animation-delay:.45s; }
+.bs-tropfen:nth-of-type(4){ left:48px; animation-delay:.1s; }
+@keyframes bs-tropfen{ from{ transform:translateY(-14px); opacity:1; } to{ transform:translateY(4px); opacity:0; } }
+.bs-neben{ position:absolute; left:8px; z-index:2; transform-origin:88% 100%; transition:transform .5s ease-in .3s; }
+.bs-neben.rand{ left:auto; right:8px; }
+.bs-neben svg{ display:block; }
+.bs-neben.weg{ transform:translateY(160%); }
 .bs-turm{ display:flex; flex-direction:column-reverse; align-items:center; gap:2px; margin:0 0 12px; }
 .bs-turm-reihe{ display:flex; gap:2px; }
 .bs-turm-block{ width:16px; height:16px; border-radius:2px; opacity:0;
@@ -5180,7 +5196,7 @@ body .wb-zahlen span{ font-size:12px; color:var(--tinte-hell); line-height:1.3; 
    VOKABEL-DATEN  (Vokabeln 7 Juli)
 --------------------------------------------------- */
 const CATEGORY_NAME = "Beispiel Vokabeln";
-const APP_VERSION = "97.6 – Listen nach Name";
+const APP_VERSION = "97.7 – Klotzi in England";
 
 /* Die Pakete, in denen die Woerter stecken. Reihenfolge hier =
    Reihenfolge auf dem Bildschirm. "klasse" ist vorbereitet: Sobald
@@ -6160,6 +6176,17 @@ function lingoraTagGlaetten(schritte, tagNr){
   return schritte;
 }
 
+/* Die Dauern sind Schaetzungen. Was am Ende ein, zwei Minuten abweicht,
+   wird auf die Schritte verteilt - 30 eingestellt heisst ueberall 30. */
+function lingoraMinutenAngleichen(schritte, minuten){
+  let diff = minuten - schritte.reduce((a, s)=> a + s.dauer, 0);
+  for(let i = schritte.length - 1; schritte.length && diff; i = (i || schritte.length) - 1){
+    schritte[i].dauer += Math.sign(diff);
+    diff -= Math.sign(diff);
+  }
+  return schritte;
+}
+
 function lingoraTagBauen(wahl, minuten, phase, tagNr){
   const schritte = [];
   const kats = wahl.vokabeln || [];
@@ -6183,8 +6210,8 @@ function lingoraTagBauen(wahl, minuten, phase, tagNr){
      an Nokies Plan hiess das: fuenfmal alle 46 Woerter tippen. An den
      Tagen vor dem Termin wird geuebt, nicht geprueft - gepruefet wird
      einmal, in der Generalprobe. */
-  const abschlussTest = 0;
-  let rest = minuten - 6 * tests.length - abschlussTest;
+  const testZeit = 6 * tests.length + (tests.indexOf("vokabel") >= 0 ? LINGORA_DAUER.vokabel_wackel : 0);
+  let rest = minuten - testZeit;
 
   const rein = s => {
     if(s.dauer <= rest + 1){ schritte.push(s); rest -= s.dauer; return true; }
@@ -6240,9 +6267,30 @@ function lingoraTagBauen(wahl, minuten, phase, tagNr){
          : (gi < themen.length ? "gram" : "vokabel");
   }
 
+  /* v97.7 - Noch Zeit uebrig? Dann weiter im Wechsel, bis der Tag so lang
+     ist wie eingestellt. Wenig Stoff heisst: oefter, nicht kuerzer. An
+     Uebungstagen bleiben fuenf Minuten fuer das Spiel am Schluss. */
+  const gramWeiter = t => (schritte.length && schritte[schritte.length - 1].start.mode === "flood")
+    ? lingoraSchritt("gram_ueben", t.name + " üben", t.subtitle + " · 10 Aufgaben", "🧠",
+        { bereich:"grammar", mode:"practice", topic:t.id })
+    : lingoraSchritt("gram_spiel", "Flutungsraum: " + t.name, "Kletter dem Wasser davon", "🌊",
+        { bereich:"grammar", mode:"flood", topic:t.id });
+  for(let n = 0; (themen.length || kats.length) && rest >= (tests.length ? 4 : 9); n++){
+    let s;
+    if(themen.length && (!kats.length || n % 2 === 0)){
+      s = gramWeiter(themen[(kats.length ? n / 2 : n) % themen.length]);
+    } else {
+      const k = kats[vi++ % kats.length];
+      const m = lingoraMethodeWaehlen(LINGORA_WEG.haupt, tagNr + vi, schritte,
+                                      phase === "generalprobe" ? 9 : schritte.length + 1);
+      s = lingoraSchritt(m.art, m.t + ": " + k, m.u, m.ic, { bereich:"vocab", mode:m.mode, category:k });
+    }
+    if(!rein(s)) break;
+  }
+
   // 3) Abschluss: die zurueckgelegten Tests, sonst etwas Spielerisches.
   if(tests.length){
-    rest += 6 * tests.length;
+    rest += testZeit;
     tests.forEach(art=>{
       if(art === "gram"){
         rein(lingoraSchritt("gram_test", "Probearbeit: " + themen[0].name,
@@ -6269,14 +6317,11 @@ function lingoraTagBauen(wahl, minuten, phase, tagNr){
       }
     });
   } else {
-    rest += abschlussTest;
     // Zum Abschluss etwas Spielerisches - der benotete Test steht in der
     // Generalprobe, nicht an jedem Tag.
     if(rest >= 4){
-      if(themen.length && tagNr % 2 === 0){
-        rein(lingoraSchritt("gram_spiel", "Flutungsraum: " + themen[0].name,
-          "Kletter dem Wasser davon", "🌊",
-          { bereich:"grammar", mode:"flood", topic:themen[0].id }));
+      if(themen.length && (!kats.length || tagNr % 2 === 0)){
+        rein(gramWeiter(themen[0]));
       } else if(kats.length){
         const m = lingoraMethodeWaehlen(LINGORA_WEG.spiel, tagNr, schritte);
         rein(lingoraSchritt(m.art, m.t + ": " + kats[0], m.u, m.ic,
@@ -6285,7 +6330,7 @@ function lingoraTagBauen(wahl, minuten, phase, tagNr){
     }
   }
 
-  return lingoraTagGlaetten(schritte, tagNr);
+  return lingoraMinutenAngleichen(lingoraTagGlaetten(schritte, tagNr), minuten);
 }
 
 /* Baut den kompletten Plan - heute und, wenn eine Arbeit ansteht, die Tage
@@ -6350,8 +6395,34 @@ function lingoraPlaene(){
    obwohl fuenf davon laengst erledigt waren. */
 function planLaeuft(p){
   if(!p) return false;
-  if(p.archiv) return false;
+  if(p.archiv || planAbgelaufen(p)) return false;
   return !lingoraPlanStand(p).sitzt;
+}
+
+/* v97.7 - Ab dem Tag NACH dem Test gehoert der Plan ins Archiv. Aus dem
+   Datum abgeleitet statt gespeichert: So stimmt es auf jedem Geraet. Ein
+   Uebungsplan hat keinen Termin und bleibt, bis er geschafft ist. */
+function planAbgelaufen(p){
+  return lingoraMitTermin(p.art) && !terminNochAktuell(p);
+}
+
+/* Beim Zeichnen der Startseite: Ein Plan aus dem Archiv ist dort nicht
+   mehr "offen", und unberuehrte Tage aelterer Plaene bekommen die Zeit,
+   die eingestellt wurde (bis 97.6 waren 30 Minuten oft nur 18). */
+function plaenePflegen(){
+  const aktiv = lingoraPlaene().find(p => p && p.id === state.lingoraPlanAktiv);
+  if(aktiv && (aktiv.archiv || planAbgelaufen(aktiv))) state.lingoraPlanAktiv = "";
+  const heute = dateKey(new Date());
+  plaeneLaufend().forEach(p=>{
+    if(!p.wahl || !p.minuten) return;
+    (p.tage || []).forEach((t, i)=>{
+      const schritte = t.schritte || [];
+      if(t.datum < heute || !schritte.length || schritte.some(s => s.fertig || s.versuche)) return;
+      if(schritte.reduce((a, s)=> a + s.dauer, 0) >= p.minuten) return;
+      const neu = lingoraTagBauen(p.wahl, p.minuten, t.phase, i);
+      if(neu.length) t.schritte = neu;
+    });
+  });
 }
 
 /* Die laufenden Plaene - das, was ueberall gemeint ist, wo frueher
@@ -6690,6 +6761,38 @@ function neueListenHeute(){
   return raus;
 }
 
+/* Diese Plaene bestimmen den heutigen Tag: alle mit Termin, dazu ein
+   Uebungsplan an dem Tag, fuer den er gemacht wurde. Bleibt er liegen,
+   bekommt er danach nur noch einen Platz - sonst stehen tagelang bloss
+   seine Schritte da. */
+function planBestimmtHeute(p){
+  return lingoraMitTermin(p.art) || p.erstellt === dateKey(new Date());
+}
+
+/* Wie viel ist heute dran? Die Liste zeigt hoechstens drei Sachen, die
+   Minuten zaehlen den ganzen Plantag - sonst steht bei 30 eingestellten
+   Minuten eine 17 da. */
+function heuteUmfang(liste){
+  const raus = { sachen: liste.length, mehr: 0, offen: liste.reduce((a, e)=> a + (e.dauer || 5), 0) };
+  raus.gesamt = raus.offen;
+  if(!liste.every(e => e.frei)){
+    const drin = liste.map(e => e.schrittId);
+    plaeneLaufend().filter(planBestimmtHeute).forEach(p=>{
+      const tag = lingoraTagVonPlan(p);
+      ((tag && tag.schritte) || []).forEach(s=>{
+        if(drin.indexOf(s.id) >= 0) return;
+        raus.gesamt += s.dauer;
+        if(!s.fertig){ raus.offen += s.dauer; raus.mehr++; }
+      });
+    });
+    raus.sachen += raus.mehr;
+  }
+  raus.zeit = raus.offen < raus.gesamt
+    ? "noch ungefähr " + raus.offen + " von " + raus.gesamt + " Minuten"
+    : "ungefähr " + raus.offen + " Minuten";
+  return raus;
+}
+
 /* Rund zweieinhalb Woerter je Minute - 25 dauern etwa 10 Minuten. */
 function rundenMinuten(anzahl){ return Math.max(3, Math.round(anzahl * 0.4)); }
 
@@ -6728,6 +6831,7 @@ function heuteDran(){
 
        Termin (Vokabeltest/Arbeit) -> darf die ganze Liste nehmen
        Uebungsplan                 -> hoechstens EIN Platz
+                                      (ausser an seinem eigenen Tag)
 
      Bis v90.5 galt das Vorrecht fuer jeden Plan. Nokie hat einen
      Uebungsplan, und damit sah er tagelang nur dessen Schritte - auch
@@ -6764,10 +6868,11 @@ function heuteDran(){
     }, "neu:" + frisch.quelle);
   });
 
-  if(planSchritteRein(plaeneLaufend().filter(p => lingoraMitTermin(p.art)), HEUTE_ZIEL)){
-    return liste;                         // ein Termin laeuft: nur er (und neue Woerter)
+  if(planSchritteRein(plaeneLaufend().filter(planBestimmtHeute)
+       .sort((a, b) => lingoraMitTermin(b.art) - lingoraMitTermin(a.art)), HEUTE_ZIEL)){
+    return liste;                         // der Plan von heute: nur er (und neue Woerter)
   }
-  planSchritteRein(plaeneLaufend().filter(p => !lingoraMitTermin(p.art)), 1);
+  planSchritteRein(plaeneLaufend().filter(p => !planBestimmtHeute(p)), 1);
 
   /* 2) Faellige Vokabeln. Seit 97.4 VOR der Grammatik: Drei faellige
      Grammatikthemen fuellten sonst alle Plaetze, und die wartenden
@@ -6821,7 +6926,7 @@ function heuteDran(){
      einmal angeboten als ein zufaelliges Thema. Freiwillig, deshalb
      frei:true - die Zeile sagt dann "nochmal" statt einer Minutenzahl. */
   if(!liste.length){
-    for(const p of lingoraPlaene()){
+    for(const p of lingoraPlaene().filter(p => !p.archiv && !planAbgelaufen(p))){
       const tag = lingoraTagVonPlan(p);
       if(!tag) continue;
       for(const s of (tag.schritte || [])){
@@ -7366,6 +7471,7 @@ function renderLingoraPlan(){
         </span>
         <span class="plw-pfeil">▸</span>
       </button>
+      ${planAbgelaufen(p) ? "" : `
       <button type="button" class="plw-weg" id="lg-archiv">
         <span class="plw-ic">${p.archiv ? "↩️" : "📦"}</span>
         <span class="plw-txt">
@@ -7375,7 +7481,7 @@ function renderLingoraPlan(){
             : "Weg von vorne &ndash; aber nicht gelöscht, du kommst dran"}</small>
         </span>
         <span class="plw-pfeil">▸</span>
-      </button>
+      </button>`}
       <button type="button" class="plw-weg" id="lg-weg">
         <span class="plw-ic">🗑️</span>
         <span class="plw-txt">
@@ -7390,7 +7496,7 @@ function renderLingoraPlan(){
       ${lingoraKopfHtml(escapeHtml(spruch))}
       <div class="lg-balken"><div class="lg-balken-fuell" style="width:${f.gesamt ? Math.round(f.fertig/f.gesamt*100) : 0}%;"></div></div>
       <p class="lg-stand">${f.fertig} von ${f.gesamt} Schritten geschafft${
-        lingoraMitTermin(p.art) ? ` &middot; ${p.art === "vokabeltest" ? "Test" : "Arbeit"} ${p.tageBis === 0 ? "heute" : "in " + p.tageBis + " Tag" + (p.tageBis === 1 ? "" : "en")}` : ""}</p>
+        lingoraMitTermin(p.art) ? ` &middot; ${planAbgelaufen(p) ? "📦 Termin vorbei" : zielPlanFrist(p)}` : ""}</p>
       ${heuteFertig ? `
         <button class="btn secondary" id="lg-nochmal" style="margin-top:12px;">
           🔁 NOCHMAL ÜBEN
@@ -8302,6 +8408,7 @@ function stimmeBegruessen(){
 
 function lingoraStartHtml(){
   if(!(state.cloudId || state.guest)) return "";
+  plaenePflegen();
   const p = lingoraPlan();
   const tag = p ? lingoraHeutigerTag() : null;
   const offen = tag ? tag.schritte.filter(s=>!s.fertig).length : 0;
@@ -8311,7 +8418,7 @@ function lingoraStartHtml(){
   /* Die Tagesliste. Seit v90.8 KANN sie leer sein: wenn der Testtag
      geschafft ist, schlaegt Lingora nichts mehr vor. */
   heuteListe = heuteDran();
-  const minuten = heuteListe.reduce((s, e) => s + (e.dauer || 5), 0);
+  const umfang = heuteUmfang(heuteListe);
   /* Die Frist stand bis v89 in einer EIGENEN Kachel direkt darueber.
      Zwei Kaesten, die dasselbe sagen, sind genau die Doppelung, die weg
      soll - also wandert sie in diesen Satz, und die Kachel bleibt aus,
@@ -8331,9 +8438,9 @@ function lingoraStartHtml(){
             faellig, und genau das steht auch da - nicht "1 Sache"
             direkt ueber "Nichts fällig". */
          ? "Heute ist nichts fällig. Lust auf eine Extrarunde?"
-         : ("Heute dran: <strong>" + heuteListe.length + "</strong> "
-         + (heuteListe.length === 1 ? "Sache" : "Sachen")
-         + ", ungefähr <strong>" + minuten + "</strong> Minuten.")));
+         : ("Heute dran: <strong>" + umfang.sachen + "</strong> "
+         + (umfang.sachen === 1 ? "Sache" : "Sachen")
+         + ", " + umfang.zeit + ".")));
 
   return `
     <div class="panel lg-start jetzt">
@@ -8345,8 +8452,8 @@ function lingoraStartHtml(){
         <button type="button" class="btn heute-los" id="heute-los">
           ▶ ${heuteListe.every(e => e.frei) ? "Extrarunde" : "Heute üben"}
           <small>${heuteListe.every(e => e.frei)
-            ? "ungefähr " + minuten + " Minuten"
-            : (heuteListe.length === 1 ? "1 Sache" : heuteListe.length + " Sachen") + " &middot; ungefähr " + minuten + " Minuten"}</small>
+            ? umfang.zeit
+            : (umfang.sachen === 1 ? "1 Sache" : umfang.sachen + " Sachen") + " &middot; " + umfang.zeit}</small>
         </button>
         <p class="lw-jetzt-l">${laeuft && !offen ? "NOCHMAL ÜBEN" : "HEUTE DRAN"}</p>
         ${heuteListeHtml(heuteListe)}` : ""}
@@ -8421,6 +8528,7 @@ let heuteListe = [];
 /* Die Tagesliste als Knoepfe. Jede Zeile startet direkt die Uebung -
    kein Umweg ueber ein Menue, in dem man haengen bleibt. */
 function heuteListeHtml(liste){
+  const mehr = heuteUmfang(liste).mehr;
   return `
     <div class="ht-liste">
       ${liste.map((e, i)=>`
@@ -8432,7 +8540,8 @@ function heuteListeHtml(liste){
           </span>
           <span class="ht-min ${e.frei ? "frei" : ""}">${e.wdh ? "nochmal" : (e.frei ? "freiwillig" : (e.dauer || 5) + "&thinsp;min")}</span>
         </button>`).join("")}
-    </div>`;
+    </div>
+    ${mehr ? `<p class="muted" style="margin:8px 0 0;">Danach: noch ${mehr === 1 ? "1 Schritt" : mehr + " Schritte"} aus deinem Plan</p>` : ""}`;
 }
 
 /* Wofuer das Ganze: der naechste Rang. Ohne dieses Ziel ist Ueben
@@ -8503,7 +8612,7 @@ function heuteOverlayVielleicht(){
 
   const liste = heuteDran();
   if(!liste.length) return;                       // kann nicht vorkommen
-  const minuten = liste.reduce((s, e)=> s + (e.dauer || 5), 0);
+  const umfang = heuteUmfang(liste);
   const f = rangFortschritt(diamantenStand());
   const gruss = HT_BEGRUESSUNG[Math.floor(Math.random() * HT_BEGRUESSUNG.length)];
 
@@ -8514,9 +8623,8 @@ function heuteOverlayVielleicht(){
       ${lingoraKopfHtml(gruss, true)}
       <p class="ht-kopf">${liste.every(e => e.frei)
         ? "Heute ist nichts fällig. Lust auf eine Extrarunde?"
-        : `Heute dran: <strong>${liste.length}</strong>
-        ${liste.length === 1 ? "Sache" : "Sachen"},
-        ungefähr <strong>${minuten}</strong> Minuten.`}</p>
+        : `Heute dran: <strong>${umfang.sachen}</strong>
+        ${umfang.sachen === 1 ? "Sache" : "Sachen"}, ${umfang.zeit}.`}</p>
       ${heuteListeHtml(liste)}
       ${f.naechst ? `<p class="ht-ziel">Jede richtige Antwort bringt dich näher an
         ${f.naechst.icon} <strong>${escapeHtml(f.naechst.name)}</strong> &ndash;
@@ -11520,7 +11628,7 @@ function applyPlayerToState(player){
   if(typeof player.lingoraPlanAktiv === "string" && player.lingoraPlanAktiv){
     const hier = state.lingoraPlaene.find(p => p && p.id === state.lingoraPlanAktiv);
     const dort = state.lingoraPlaene.find(p => p && p.id === player.lingoraPlanAktiv);
-    if(!hier && dort && !lingoraPlanStand(dort).sitzt) state.lingoraPlanAktiv = player.lingoraPlanAktiv;
+    if(!hier && dort && planLaeuft(dort)) state.lingoraPlanAktiv = player.lingoraPlanAktiv;
   }
   /* Eine Klasse OHNE gramDran stammt aus 73.0/73.1 und wurde dem Kind
      untergeschoben, nicht von ihm gewaehlt. Die wird bewusst verworfen -
@@ -18042,6 +18150,8 @@ const KLOTZI_SVG = '<svg viewBox="0 0 16 16" width="52" height="52" shape-render
 const BS_FARBEN = ["#eab54a", "#c79630", "#b98a5a", "#d9cfc0", "#8a7a66", "#f5d48a"];
 let bsLetzterTipp = null;
 let bsKlotziLaeuft = false;
+let bsKlotziSchirm = "";
+let bsKlotziWeg = null;
 let bsStartGezeigt = false;
 
 function bsRuhig(){
@@ -18100,12 +18210,71 @@ function bsKonfetti(){
   }
 }
 
-/* Klotzi tritt auf: huepft von links herein, sagt etwas, huepft wieder
-   raus. Nur ganze Bewegungen - verschieben und leicht kippen. */
+/* v97.7 - Klotzis englische Auftritte, reihum. Requisiten sind Pixelbilder
+   wie er selbst: "x y breite hoehe farbe" auf einem Raster, je Punkt 3,25 px
+   (so gross wie seine eigenen Pixel). */
+function bsPixel(b, h, klasse, teile, innen){
+  return '<svg class="' + klasse + '" viewBox="0 0 ' + b + ' ' + h + '" width="' + b * 3.25 + '" height="' + h * 3.25
+    + '" shape-rendering="crispEdges">' + (innen || "") + teile.map(z=>{
+      const [x, y, w, hh, f] = z.split(" ");
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" fill="#' + f + '"/>';
+    }).join("") + '</svg>';
+}
+const BS_GAGS = {
+  /* Laeuft quer durch und rumst am rechten Rand gegen die Fahnenstange. */
+  fahne: { text: "Ouch! Sorry, flag!", rand: true, rums: true, neben: ()=> bsPixel(22, 36, "bs-fahne", [
+    "18 0 2 36 8a7a66", "17 0 4 1 eab54a",
+    "0 2 18 12 2b4a8b",
+    "0 2 2 1 fffdf9", "2 3 2 1 fffdf9", "4 4 2 1 fffdf9", "12 4 2 1 fffdf9", "14 3 2 1 fffdf9", "16 2 2 1 fffdf9",
+    "0 13 2 1 fffdf9", "2 12 2 1 fffdf9", "4 11 2 1 fffdf9", "12 11 2 1 fffdf9", "14 12 2 1 fffdf9", "16 13 2 1 fffdf9",
+    "7 2 4 12 fffdf9", "0 6 18 4 fffdf9", "8 2 2 12 c8372d", "0 7 18 2 c8372d"]) },
+  /* Faehrt im Doppeldecker vor und auf der anderen Seite wieder hinaus. */
+  bus: { text: "All aboard! Next stop: London!", faehrt: true, bild: ()=> bsPixel(44, 30, "bs-bus", [
+    "0 0 44 2 a52b23", "0 2 2 11 c8372d", "14 2 2 11 c8372d", "24 2 2 11 c8372d", "34 2 2 11 c8372d", "42 2 2 11 c8372d",
+    "16 2 8 11 cfe0ea", "26 2 8 11 cfe0ea", "36 2 6 11 cfe0ea",
+    "0 13 44 13 c8372d", "0 13 44 1 a52b23", "3 16 8 6 cfe0ea", "13 16 8 6 cfe0ea", "23 16 8 6 cfe0ea", "34 16 8 8 cfe0ea",
+    "42 22 2 2 f5d48a", "0 25 44 1 a52b23",
+    "6 23 8 7 33281c", "8 25 4 3 d9cfc0", "30 23 8 7 33281c", "32 25 4 3 d9cfc0"],
+    '<rect x="2" y="2" width="12" height="11" fill="#cfe0ea"/>'
+    + KLOTZI_SVG.replace('width="52" height="52"', 'x="2" y="2" width="12" height="12"')) },
+  /* Kommt hinter der roten Telefonzelle hervor. */
+  zelle: { text: "Hello? It's for you!", start: 10, ziel: 72, neben: ()=> bsPixel(18, 32, "bs-zelle", [
+    "2 0 14 2 a52b23", "0 2 18 30 c8372d", "2 3 14 2 fffdf9", "4 4 2 1 33281c", "7 4 2 1 33281c", "10 4 2 1 33281c", "13 4 1 1 33281c",
+    "3 7 3 5 cfe0ea", "7 7 4 5 cfe0ea", "12 7 3 5 cfe0ea", "3 13 3 5 cfe0ea", "7 13 4 5 cfe0ea", "12 13 3 5 cfe0ea",
+    "3 19 3 5 cfe0ea", "7 19 4 5 cfe0ea", "12 19 3 5 cfe0ea", "0 30 18 2 a52b23"]) },
+  /* Typisch englisches Wetter - die Wolke kommt mit. */
+  regen: { text: "Lovely weather today!", hoch: 60, ziel: 26, bild: ()=> KLOTZI_SVG + bsPixel(26, 26, "bs-schirm", [
+    "8 0 10 4 a9b3ba", "5 2 16 4 bcc5cb", "10 1 5 2 d3d9dd",
+    "8 11 10 2 c8372d", "5 13 16 2 c8372d", "3 15 20 2 c8372d", "10 13 2 4 fffdf9", "15 13 2 4 fffdf9", "12 10 2 1 33281c", "12 17 1 9 33281c"])
+    + '<i class="bs-tropfen"></i><i class="bs-tropfen"></i><i class="bs-tropfen"></i><i class="bs-tropfen"></i>' },
+  /* Die Wache vor dem Palast: marschiert, statt zu huepfen. */
+  wache: { text: "Psst! I must not laugh.", hoch: 42, marsch: true, bild: ()=> KLOTZI_SVG + bsPixel(16, 14, "bs-hut", [
+    "3 0 10 1 33281c", "2 1 12 2 33281c", "1 3 14 9 33281c", "4 2 2 3 4d3f30", "9 4 2 2 4d3f30", "1 12 2 2 eab54a", "13 12 2 2 eab54a", "0 11 16 1 c79630"]) },
+  tee: { text: "Tea time! With milk, please.", bild: ()=> KLOTZI_SVG + bsPixel(16, 17, "bs-tasse", [
+    "4 0 1 2 8a7a66", "5 2 1 2 8a7a66", "8 1 1 2 8a7a66", "7 3 1 2 8a7a66",
+    "0 5 12 9 33281c", "12 7 4 5 33281c", "12 8 3 3 fffdf9", "1 6 10 7 fffdf9", "1 6 10 2 b98a5a",
+    "3 9 2 2 c8372d", "7 9 2 2 c8372d", "5 11 2 1 c8372d",
+    "0 14 14 2 33281c", "1 14 12 1 ece2d2"]) }
+};
+
+/* Reihum statt gewuerfelt: So ist jeder Besuch ein anderer. */
+function bsNaechsterGag(){
+  const namen = Object.keys(BS_GAGS);
+  let i = 0;
+  try{ i = parseInt(localStorage.getItem("klotziGag") || "0", 10) || 0; localStorage.setItem("klotziGag", String(i + 1)); }
+  catch(e){ i = Math.floor(Math.random() * namen.length); }
+  return BS_GAGS[namen[i % namen.length]];
+}
+
+/* Klotzi tritt auf, sagt etwas und verschwindet wieder. Ausserhalb einer
+   Runde mit einem englischen Auftritt: erst dessen Spruch, dann der Text.
+   Nur ganze Bewegungen - verschieben und leicht kippen. */
 function bsKlotzi(text, weit){
   if(bsRuhig() || bsKlotziLaeuft) return;
   if(document.querySelector('.modal-overlay')) return;
   bsKlotziLaeuft = true;
+  bsKlotziSchirm = state.screen;
+  let gag = {};                  // in einer Runde bleibt er schlicht und kurz
   const nav = document.querySelector('.nav-leiste');
   let unten = 14;
   if(nav){ const r = nav.getBoundingClientRect(); if(r.height && r.top < window.innerHeight) unten = window.innerHeight - r.top + 10; }
@@ -18124,6 +18293,8 @@ function bsKlotzi(text, weit){
     el.style.top = oben + 'px';
   } else {
     el.style.bottom = unten + 'px';
+    el.classList.add('gag');
+    gag = bsNaechsterGag();
   }
   /* Auf breiten Bildschirmen steht die App als Spalte in der Mitte.
      Eine unsichtbare Buehne in Spaltenbreite schneidet ab - so kommt
@@ -18133,34 +18304,74 @@ function bsKlotzi(text, weit){
   const spalte = document.getElementById('app');
   if(spalte){ const r = spalte.getBoundingClientRect(); if(r.width){ buehne.style.left = Math.round(r.left) + 'px'; buehne.style.width = Math.round(r.width) + 'px'; } }
   buehne.appendChild(el);
-  el.innerHTML = '<div class="bs-klotzi-koerper">' + KLOTZI_SVG + '</div>'
-    + '<div class="bs-blase">' + escapeHtml(text) + '</div>';
+  el.innerHTML = '<div class="bs-klotzi-koerper">' + (gag.bild ? gag.bild() : KLOTZI_SVG) + '</div>'
+    + '<div class="bs-blase"></div>';
+  let neben = null;
+  if(gag.neben){
+    neben = document.createElement('div');
+    neben.className = 'bs-neben' + (gag.rand ? ' rand' : '');
+    neben.style.bottom = unten + 'px';
+    neben.innerHTML = gag.neben();
+    buehne.appendChild(neben);
+  }
   document.body.appendChild(buehne);
   const koerper = el.querySelector('.bs-klotzi-koerper');
   const blase = el.querySelector('.bs-blase');
-  const ziel = weit ? Math.min(window.innerWidth * 0.32, 150) : 16;
-  const fertig = ()=>{ if(buehne.parentNode) buehne.parentNode.removeChild(buehne); bsKlotziLaeuft = false; };
+  if(gag.hoch) blase.style.bottom = 'calc(100% + ' + gag.hoch + 'px)';   // ueber Schirm und Muetze
+  const breite = buehne.clientWidth;
+  let stange = 8;                // Abstand der Fahne zum rechten Rand - links neben Lingoras Knopf
+  const knopf = gag.rand && document.getElementById('lingora-knopf');
+  if(knopf && knopf.offsetWidth) stange = Math.max(8, Math.round(buehne.getBoundingClientRect().right - knopf.getBoundingClientRect().left) + 8);
+  if(gag.rand) neben.style.right = stange + 'px';
+  const aussen = -(koerper.offsetWidth + 40);
+  const start = gag.start || aussen;
+  const ziel = gag.ziel || (gag.rand ? breite - stange - 64
+                         : (weit ? Math.min(window.innerWidth * 0.32, 150) : 16));
+  if(gag.rand) el.classList.add('rechts');
+  const fertig = ()=>{
+    if(!buehne.parentNode) return;         // schon weg: nicht den naechsten Auftritt abmelden
+    buehne.parentNode.removeChild(buehne); bsKlotziLaeuft = false;
+  };
+  bsKlotziWeg = fertig;
   try{
-    const huepfen = (mal)=>koerper.animate([
-      { transform: 'translateY(0) rotate(0deg)' },
-      { transform: 'translateY(-18px) rotate(-7deg)', offset: 0.45 },
-      { transform: 'translateY(0) rotate(0deg)' }
-    ], { duration: 300, iterations: mal, easing: 'ease-in-out' });
-    const rein = el.animate([{ transform: 'translateX(-90px)' }, { transform: 'translateX(' + ziel + 'px)' }],
-      { duration: weit ? 900 : 600, easing: 'linear', fill: 'forwards' });
-    huepfen(weit ? 3 : 2);
-    rein.onfinish = ()=>{
-      blase.classList.add('da');
-      setTimeout(()=>{
-        blase.classList.remove('da');
-        const raus = el.animate([{ transform: 'translateX(' + ziel + 'px)' }, { transform: 'translateX(-90px)' }],
-          { duration: weit ? 800 : 550, easing: 'linear', fill: 'forwards' });
-        huepfen(weit ? 3 : 2);
-        raus.onfinish = fertig;
-      }, 2100);
+    const gehen = (von, nach)=>{
+      const dauer = Math.max(550, Math.abs(nach - von) * 4);
+      const schritt = gag.faehrt
+        ? { bild: [{ transform: 'none' }, { transform: 'translateY(-2px)' }, { transform: 'none' }], zeit: 160 }
+        : (gag.marsch
+          ? { bild: [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(0deg)' }, { transform: 'rotate(5deg)' }, { transform: 'rotate(0deg)' }], zeit: 360 }
+          : { bild: [{ transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(-18px) rotate(-7deg)', offset: 0.45 }, { transform: 'translateY(0) rotate(0deg)' }], zeit: 300 });
+      const mal = Math.max(1, Math.round(dauer / schritt.zeit));
+      koerper.animate(schritt.bild, { duration: dauer / mal, iterations: mal, easing: 'ease-in-out' });
+      return el.animate([{ transform: 'translateX(' + von + 'px)' }, { transform: 'translateX(' + nach + 'px)' }],
+        { duration: dauer, easing: 'linear', fill: 'forwards' });
     };
+    const sagen = (satz, dann)=>{
+      if(!buehne.parentNode) return;
+      blase.textContent = satz;
+      blase.classList.add('da');
+      setTimeout(()=>{ blase.classList.remove('da'); setTimeout(dann, 220); }, 2100);
+    };
+    const ab = ()=>{
+      if(!buehne.parentNode) return;
+      if(neben) neben.classList.add('weg');
+      gehen(ziel, gag.faehrt ? breite + 20 : start).onfinish = fertig;
+    };
+    if(neben) neben.animate([{ transform: 'translateY(160%)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out' });
+    setTimeout(()=>{
+      if(!buehne.parentNode) return;
+      gehen(start, ziel).onfinish = ()=>{
+        if(gag.rums){
+          const b = koerper.getBoundingClientRect();
+          bsKruemel(b.right, b.top + 16, 10);
+          koerper.animate([{ transform: 'none' }, { transform: 'translate(-20px,-10px) rotate(-16deg)' }, { transform: 'translate(-12px,0) rotate(0deg)' }, { transform: 'none' }], { duration: 620, easing: 'ease-out' });
+          neben.animate([0, 17, -12, 8, -5, 2, 0].map(g => ({ transform: 'rotate(' + g + 'deg)' })), { duration: 1300, easing: 'ease-out' });
+        }
+        if(gag.text) sagen(gag.text, ()=>sagen(text, ab)); else sagen(text, ab);
+      };
+    }, neben ? 450 : 0);
   }catch(e){ fertig(); }
-  setTimeout(fertig, 6000);   // falls eine Animation haengen bleibt
+  setTimeout(fertig, 12000);   // falls eine Animation haengen bleibt
 }
 
 const BS_SERIE = {
@@ -18192,6 +18403,8 @@ function bsRichtig(){
 /* Nach jedem Zeichnen: Start-Gruss einmal pro Besuch, Pause, Rundenende. */
 function blockSpassNachZeichnen(){
   if(bsRuhig()) return;
+  // Bildschirm gewechselt: Klotzi geht mit - sonst stuende er vor den Antworten.
+  if(bsKlotziLaeuft && bsKlotziSchirm !== state.screen && bsKlotziWeg) bsKlotziWeg();
   /* Nur auf der echten Startseite - die Anmeldeseite heisst intern
      auch "start", hat aber keine Navileiste. */
   const echterStart = ()=> state.screen === "start" && !document.querySelector('.login-topbar')
@@ -22659,8 +22872,8 @@ function lernwegPlaeneHtml(){
             <span class="lw-titel">Archiv</span>
             <span class="lw-zahl">${fertig.length}</span>
           </summary>
-          <p class="lw-satz">Geschafft oder weggeräumt. Diese Pläne stehen dir nicht mehr
-            im Weg &ndash; tipp einen an, wenn du ihn zurückholen oder noch einmal
+          <p class="lw-satz">Geschafft, weggeräumt oder der Termin ist vorbei. Diese Pläne stehen dir nicht mehr
+            im Weg &ndash; tipp einen an, wenn du ihn ansehen oder noch einmal
             üben willst.</p>
           <div class="lw-plaene">${fertig.map(karte).join("")}</div>
         </details>` : ""}
